@@ -635,7 +635,9 @@ const EASE = {
 };
 
 /** Call fn when el scrolls into view (once by default). Returns a disconnect function. */
-function inView(el, fn, { threshold = .2, rootMargin = "0px 0px -8% 0px", once = true } = {}) {
+// Default: fire when the element's top passes 88% of the viewport height. (A percentage threshold would
+// never fire for elements taller than a few screens, such as a long list on a phone.)
+function inView(el, fn, { threshold = 0, rootMargin = "0px 0px -12% 0px", once = true } = {}) {
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
     fn(e.target); if (once) io.unobserve(e.target);
