@@ -479,7 +479,8 @@ const { reduced } = __core_util;
    while the new one condenses out of it, sharpened by a threshold filter so
    the two look like liquid blending. Holds each word, then morphs on.
 
-   morphText(el, { words: ["design", "build", "ship"], hold: 1500, morph: 1100 })   */
+   morphText(el, { words: ["design", "build", "ship"], hold: 1500, morph: 1100, align: "center" | "start" })
+   The element reserves the width of its longest word, so text around it never shifts.   */
 
 
 let filterReady = false;
@@ -491,14 +492,21 @@ function addFilter() {
   document.body.append(svg);
 }
 
-function morphText(el, { words, hold = 1500, morph = 1100 } = {}) {
+function morphText(el, { words, hold = 1500, morph = 1100, align = "center" } = {}) {
   words = words || (el.dataset.words || el.textContent).split(",").map(s => s.trim()).filter(Boolean);
   el.setAttribute("aria-label", words.join(", "));
   el.textContent = "";
   el.style.display = "inline-grid";
-  const mk = () => { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.style.cssText = "grid-area:1/1;white-space:nowrap;justify-self:center"; el.append(s); return s; };
+  const mk = () => { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.style.cssText = `grid-area:1/1;white-space:nowrap;justify-self:${align}`; el.append(s); return s; };
   const a = mk(), b = mk();
   let i = 0;
+  // Reserve the widest word's width (no layout shift when words change); re-measure once fonts load.
+  const reserve = () => {
+    const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap"; el.append(probe);
+    el.style.minWidth = Math.ceil(Math.max(...words.map(w => { probe.textContent = w; return probe.getBoundingClientRect().width; }))) + "px";
+    probe.remove();
+  };
+  reserve(); document.fonts?.ready.then(reserve);
   a.textContent = words[0]; b.textContent = words[1 % words.length]; b.style.opacity = "0";
   if (reduced() || words.length < 2) {
     const id = setInterval(() => { i = (i + 1) % words.length; a.textContent = words[i]; }, hold + morph);

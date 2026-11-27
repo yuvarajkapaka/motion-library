@@ -501,7 +501,11 @@ function scrollZoom(section, { frame = ".zoom-frame", title = "[data-zoom-title]
     if (media) media.style.transform = `scale(${(1.35 - .35 * e).toFixed(4)})`;
     if (head) { head.style.opacity = String(Math.max(0, 1 - p * 2.2)); head.style.transform = `translateY(${(-p * 60).toFixed(1)}px) scale(${(1 + p * .15).toFixed(3)})`; }
   };
-  if (reduced()) { set(1); return { destroy() {} }; }
+  if (reduced()) {                                         // no pinning or zoom: one full-screen picture with its heading
+    section.style.height = "100vh"; set(1);
+    if (head) { head.style.opacity = "1"; head.style.transform = "none"; }
+    return { destroy() {} };
+  }
   let raf = 0;
   const update = () => {
     raf = 0;

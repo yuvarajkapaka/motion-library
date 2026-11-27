@@ -62,25 +62,25 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none", opacity: "0", transition: "opacity .9s ease" });   // fades in on its first frame
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: "high-performance" });
   if (!gl) { el.classList.add("motion-no-gl"); return { set() {}, destroy() {}, canvas: null }; }
   el.prepend(canvas);
 
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); throw new Error("shader compile failed"); } return s; };
+  // Compile without waiting. With KHR_parallel_shader_compile the GPU compiles in the background and
+  // we poll once per frame, so a big shader never freezes the page; without it, this behaves as before.
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const vs = sh(gl.VERTEX_SHADER, VERT);
+  const fs = sh(gl.FRAGMENT_SHADER, "precision highp float;\nuniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uHover;\n" + frag);
   const prog = gl.createProgram();
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision highp float;\nuniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uHover;\n" + frag));
-  gl.linkProgram(prog); gl.useProgram(prog);
-
-  // One triangle that covers the whole viewport.
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
 
   const U = {}; const uloc = n => (U[n] ??= gl.getUniformLocation(prog, n));
+  const pending = { ...uniforms };
+  let ready = false, dead = false;
   const setU = (name, v) => {
+    if (!ready) { pending[name] = v; return; }
     const l = uloc(name); if (l == null) return;
     if (typeof v === "string") v = hexToRgb(v);
     if (typeof v === "number") gl.uniform1f(l, v);
@@ -88,7 +88,6 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
     else if (v.length === 3) gl.uniform3fv(l, v);
     else if (v.length === 4) gl.uniform4fv(l, v);
   };
-  Object.entries(uniforms).forEach(([k, v]) => setU(k, v));
 
   let w = 1, h = 1;
   const resize = () => {
@@ -98,11 +97,13 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
     if (!running) draw();
   };
 
-  let time = reduced ? stillTime : 0, hover = 0, hoverT = 0;
+  let time = reduced ? stillTime : 0, hover = 0, hoverT = 0, shown = false;
   const m = [.5, .5], mT = [.5, .5];
   const draw = () => {
+    if (!ready) return;
     setU("uTime", time); setU("uRes", [w, h]); setU("uMouse", m); setU("uHover", hover);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!shown) { shown = true; requestAnimationFrame(() => { canvas.style.opacity = "1"; }); }
   };
 
   let running = false, raf = 0, prev = 0, visible = true;
@@ -113,8 +114,27 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
     m[0] += (mT[0] - m[0]) * .06; m[1] += (mT[1] - m[1]) * .06; hover += (hoverT - hover) * .06;
     draw();
   };
-  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; prev = 0; raf = requestAnimationFrame(frame); };
+  const start = () => { if (!ready || running || reduced || !visible || document.hidden) return; running = true; prev = 0; raf = requestAnimationFrame(frame); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+  const finish = () => {
+    if (dead) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(prog));
+      el.classList.add("motion-no-gl"); canvas.remove(); return;
+    }
+    gl.useProgram(prog);
+    // One triangle that covers the whole viewport.
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ready = true;
+    Object.entries(pending).forEach(([k, v]) => setU(k, v));
+    resize(); draw(); start();
+  };
+  let poll = 0;
+  const wait = () => { if (dead) return; if (gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) finish(); else poll = requestAnimationFrame(wait); };
+  if (parallel) poll = requestAnimationFrame(wait); else finish();
 
   const area = pointerArea || el;
   const onMove = e => { const b = el.getBoundingClientRect(); mT[0] = (e.clientX - b.left) / b.width; mT[1] = 1 - (e.clientY - b.top) / b.height; hoverT = 1; };
@@ -124,13 +144,13 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
   const ro = new ResizeObserver(resize); ro.observe(el);
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
   const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
-  resize(); draw(); start();
 
   return {
     canvas,
     /** Change a uniform live, e.g. set("uColorA", "#ff0044"). */
     set(name, v) { setU(name, v); if (!running) draw(); },
     destroy() {
+      dead = true; cancelAnimationFrame(poll);
       stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
       area.removeEventListener("pointermove", onMove); area.removeEventListener("pointerleave", onLeave);
       gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.remove();
@@ -187,10 +207,10 @@ const { shaderCanvas } = __core_shader_canvas;
    flutedGlass(el, { colors: ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], reeds: 18 })   */
 
 
-function flutedGlass(el, { colors = ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], base = "#0E0E10", reeds = 18, refraction = .07, grain = .035, speed = 1 } = {}) {
+function flutedGlass(el, { colors = ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], base = "#0E0E10", reeds = 18, refraction = .07, grain = .035, speed = 1, dpr = 1.5 } = {}) {
   const c = i => colors[i % colors.length];
   return shaderCanvas(el, {
-    speed, dpr: 1.5,
+    speed, dpr,
     uniforms: { uC0: c(0), uC1: c(1), uC2: c(2), uC3: c(3), uBase: base, uReeds: reeds, uRefr: refraction, uGrain: grain },
     frag: `
 uniform vec3 uC0, uC1, uC2, uC3, uBase; uniform float uReeds, uRefr, uGrain;

@@ -495,8 +495,9 @@ function marquee(el, { speed = 60, gap = 40, scrollBoost = 1, lean = true } = {}
   // Repeat the content until it's at least two screens wide, so the loop never shows a gap.
   const unit = [...track.childNodes].map(n => n.cloneNode(true));
   while (track.scrollWidth < el.clientWidth * 2 + 200) unit.forEach(n => track.append(n.cloneNode(true)));
-  const half = () => track.scrollWidth / 2;
+  let w = track.scrollWidth / 2;
   [...track.childNodes].forEach(n => track.append(n.cloneNode(true)));   // second copy for seamless wrap
+  w = track.scrollWidth / 2;
 
   if (reduced()) return { destroy() {} };
   let x = 0, skew = 0, v = 0, lastY = scrollY, prev = 0, raf = 0, dir = -1;
@@ -507,12 +508,17 @@ function marquee(el, { speed = 60, gap = 40, scrollBoost = 1, lean = true } = {}
     v += (dy / Math.max(dt, .001) - v) * .1;               // smoothed scroll speed (px/s)
     if (Math.abs(v) > 30) dir = v > 0 ? -1 : 1;              // scroll direction steers the band
     x += dir * (speed + Math.abs(v) * .25 * scrollBoost) * dt;
-    const w = half(); x = ((x % w) + w) % w - w;
+    x = ((x % w) + w) % w - w;
     if (lean) skew += (Math.max(-12, Math.min(12, -v * .006)) - skew) * .12;
     track.style.transform = `translate3d(${x}px,0,0) skewX(${skew}deg)`;
   };
-  raf = requestAnimationFrame(tick);
-  return { destroy() { cancelAnimationFrame(raf); } };
+  let on = false;
+  const start = () => { if (on || document.hidden) return; on = true; prev = 0; lastY = scrollY; raf = requestAnimationFrame(tick); };
+  const stop = () => { on = false; cancelAnimationFrame(raf); };
+  const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: "100px 0px" }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  const ro = new ResizeObserver(() => { w = track.scrollWidth / 2; }); ro.observe(el);
+  return { destroy() { stop(); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", onVis); } };
 }
 return { marquee };
 })();
