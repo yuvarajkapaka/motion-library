@@ -14,12 +14,12 @@
 <body>
   <header class="top">
     <span class="mark">Motion library</span>
-    <nav><a href="#backgrounds">Backgrounds</a><a href="#effects">Effects</a><a href="#use">How to use</a></nav>
+    <nav><a href="#backgrounds">Backgrounds</a><a href="#effects">Effects</a><a href="#loaders">Loaders</a><a href="#use">How to use</a></nav>
   </header>
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Sixteen live backgrounds and twenty animation effects, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Twenty-two live backgrounds, twenty-six animation effects, three preloaders and three page transitions, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -150,6 +150,64 @@
         </div></div>
         <div class="fx-info"><h3>Stack Cards</h3><p>Cards stick and pile up as you scroll, each new one sliding over the last.</p><code>stackCards(stack, { top: 80 })</code></div>
       </article>
+
+      <article class="fx fx-wide" data-fx="svgDraw">
+        <div class="fx-stage"><svg class="demo-svg" data-demo viewBox="0 0 600 160" fill="none" stroke="#EE4B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 120 C60 20, 110 20, 120 90 S170 150, 200 70 S260 20, 280 100"/><path d="M300 110 L330 40 L360 110 M312 85 H348"/>
+          <path d="M390 110 V40 C420 40, 440 50, 440 70 C440 90, 420 95, 390 95"/><circle cx="510" cy="75" r="40"/><path d="M40 140 H560" stroke="#F2F0EB" stroke-width="2"/></svg></div>
+        <div class="fx-info"><h3>SVG Draw</h3><p>Lines and outlines draw themselves when they scroll in, or tied to scroll position. For signatures, diagrams and logos.</p><code>svgDraw(svg, { mode: "view" | "scroll" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="textWave">
+        <div class="fx-stage"><p class="demo-big demo-wave" data-demo>Hover me</p></div>
+        <div class="fx-info"><h3>Text Wave</h3><p>On hover a wave runs through the letters, each one hopping and settling in turn.</p><code>textWave(el)</code></div>
+      </article>
+
+      <article class="fx" data-fx="odometer">
+        <div class="fx-stage"><p class="demo-odo"><span data-demo>2026</span></p></div>
+        <div class="fx-info"><h3>Odometer</h3><p>Digits roll on reels like a mechanical counter. Set a new value and the reels roll to it.</p><code>odometer(el).set(4096)</code><button class="replay" type="button">Roll to a new number</button></div>
+      </article>
+
+      <article class="fx" data-fx="buttonFill">
+        <div class="fx-stage"><a class="demo-fill" href="#effects" data-demo>Enter from any side</a></div>
+        <div class="fx-info"><h3>Button Fill</h3><p>Colour floods in from the side the cursor enters, and drains toward the side it leaves.</p><code>buttonFill(buttons, { fill: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="skewScroll">
+        <div class="fx-stage"><div class="demo-skew" data-demo><img src="assets/campus-board.webp" alt="" width="1440" height="900"><img src="assets/finova.webp" alt="" width="1440" height="900"></div></div>
+        <div class="fx-info"><h3>Skew on Scroll</h3><p>Images lean with your scroll speed and spring back upright when you stop. Scroll fast past them.</p><code>skewScroll(images, { max: 8 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="horizontalScroll">
+        <div class="fx-stage fx-hs"><section class="demo-hs" data-demo><div class="hs-track">
+          <article style="--c:#EE4B2B"><b>01</b><span>The section pins</span></article>
+          <article style="--c:#F2F0EB"><b>02</b><span>Your scroll moves it sideways</span></article>
+          <article style="--c:#7A5CFF"><b>03</b><span>Panel after panel</span></article>
+          <article style="--c:#00C2FF"><b>04</b><span>Then it lets go</span></article>
+          <article style="--c:#FFD27A"><b>05</b><span>No library needed</span></article>
+        </div></section></div>
+        <div class="fx-info"><h3>Horizontal Scroll</h3><p>A section pins while vertical scrolling slides its panels sideways, then releases. Falls back to a normal stack on phones.</p><code>horizontalScroll(section, { track: ".hs-track" })</code></div>
+      </article>
+    </div>
+  </section>
+
+
+  <!-- ============ LOADERS & TRANSITIONS ============ -->
+  <section class="sec" id="loaders">
+    <div class="sec-head"><h2>Loaders and transitions</h2><p>Press a button to play each one over this page.</p></div>
+    <div class="fx-grid">
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="counter">Play counter loader</button></div>
+        <div class="fx-info"><h3>Preloader: counter</h3><p>A big 0 to 100 count and a progress line that follow the real page load, then the cover lifts like a curtain.</p><code>preloader({ style: "counter", label: "Your name" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="split">Play split loader</button></div>
+        <div class="fx-info"><h3>Preloader: split</h3><p>Your name rises in the centre, then the cover parts into two panels.</p><code>preloader({ style: "split", label: "Yuvaraj" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="stroke">Play stroke loader</button></div>
+        <div class="fx-info"><h3>Preloader: stroke</h3><p>An SVG mark draws itself as the page loads, then the cover fades away. Pass your own logo path.</p><code>preloader({ style: "stroke", svgPath: "M…" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wipe">Play wipe</button></div>
+        <div class="fx-info"><h3>Page transition: wipe</h3><p>A panel wipes across, the next page loads underneath, and it wipes off the other side.</p><code>pageTransition({ style: "wipe" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="circle">Play circle</button></div>
+        <div class="fx-info"><h3>Page transition: circle</h3><p>A circle grows from exactly where you clicked until it fills the screen.</p><code>pageTransition({ style: "circle" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="stack">Play stack</button></div>
+        <div class="fx-info"><h3>Page transition: stack</h3><p>An accent panel and a dark panel slide up in quick succession, then away.</p><code>pageTransition({ style: "stack" })</code></div></article>
     </div>
   </section>
 

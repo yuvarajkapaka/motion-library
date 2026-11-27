@@ -31,6 +31,12 @@ Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds c
 | `horizon-grid.js` | Perspective grid rolling toward a striped sun | `horizonGrid(el, { line, sky: [a, b], sun, ground, showSun })` |
 | `constellation.js` | Points linked by lines, reaching for the cursor (canvas 2D) | `constellation(el, { dot, line, bg, count, link })` |
 | `water-ripples.js` | Real wave simulation; drag to make ripples (WebGL2) | `waterRipples(el, { color, deep, light, rain, damping })` |
+| `line-terrain.js` | Stacked ridge lines rolling toward you; the cursor lifts a ridge | `lineTerrain(el, { line, bg, accent, lines, height })` |
+| `holographic.js` | Iridescent foil; the cursor is the light | `holographic(el, { dark, intensity, scale })` |
+| `fireflies.js` | Bokeh lights at different depths that scatter from the cursor (canvas 2D) | `fireflies(el, { colors: [...], bg, count })` |
+| `tunnel.js` | Infinite ringed tunnel; the cursor moves the vanishing point | `tunnel(el, { ring, wall, glow, rings, segments })` |
+| `dither.js` | Moving gradient in a 1-bit Bayer dither, like risograph | `dither(el, { ink, paper, pixel, contrast })` |
+| `smoke.js` | Plumes curling up, lit from below; the cursor swirls them | `smoke(el, { color, bg, glow, density })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -58,6 +64,19 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `spotlight.js` | Shared glow follows the cursor across cards | `spotlight(grid, { cards, color, size })` |
 | `ripple.js` | Ink ring from the exact click point | `ripple(buttons, { color })` |
 | `stack-cards.js` | Cards stick and pile up as you scroll | `stackCards(stack, { top, gap, shrink })` |
+| `svg-draw.js` | SVG lines draw themselves on view or with scroll | `svgDraw(svg, { mode: "view" \| "scroll" })` |
+| `text-wave.js` | Letters hop in a wave on hover | `textWave(el, { height, stagger })` |
+| `odometer.js` | Digits roll on reels; `.set(n)` rolls to a new value | `odometer(el, { value })` |
+| `horizontal-scroll.js` | Section pins while vertical scroll slides panels sideways | `horizontalScroll(section, { track })` |
+| `skew-scroll.js` | Images lean with scroll speed, spring upright | `skewScroll(images, { max })` |
+| `button-fill.js` | Colour floods in from the side the cursor enters | `buttonFill(buttons, { fill, text })` |
+
+## Loaders and page transitions (`src/loaders/`)
+
+| File | What it does | Call |
+|---|---|---|
+| `preloader.js` | Covers the page while it loads (follows real image and font loading, capped at `maxWait`), once per session. Styles: `counter`, `split`, `stroke` | `preloader({ style, label, color, accent, svgPath })` returns `{ done }` |
+| `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`. Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
 
 Effects that play once return `{ play() }` for replaying; continuous ones return `{ destroy() }`.
 

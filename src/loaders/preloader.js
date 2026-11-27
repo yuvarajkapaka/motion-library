@@ -1,0 +1,73 @@
+/* Preloader — covers the page while it loads, then lifts away. Three styles:
+     "counter": a big 0→100 counter and a progress line; the cover lifts off like a curtain
+     "split":   your name or logo in the centre; the cover splits into two panels that part
+     "stroke":  an SVG mark draws itself, then the cover fades and shrinks away
+   It follows the real page load (fonts + images) but never shows for more than
+   `maxWait` ms, and only once per browser session by default.
+
+   preloader({ style: "counter", label: "Yuvaraj Kapaka", color: "#0E0E0E", accent: "#EE4B2B" })
+   preloader({ style: "stroke", svgPath: "M10 80 L50 10 L90 80 Z" })        */
+import { reduced, EASE } from "../core/util.js";
+
+export function preloader({ style = "counter", label = "", color = "#0E0E0E", ink = "#FFFFFF", accent = "#EE4B2B", minTime = 1200, maxWait = 4000, once = true, svgPath = "M12 88 L50 12 L88 88 M28 60 H72", onDone } = {}) {
+  if (once) { try { if (sessionStorage.getItem("mx-preloaded")) { onDone?.(); return { done: Promise.resolve() }; } sessionStorage.setItem("mx-preloaded", "1"); } catch {} }
+  if (reduced()) { onDone?.(); return { done: Promise.resolve() }; }
+
+  const root = document.createElement("div");
+  root.setAttribute("aria-hidden", "true");
+  root.style.cssText = `position:fixed;inset:0;z-index:2147483600;display:grid;color:${ink};font-family:system-ui,sans-serif;pointer-events:all`;
+  let progressTo = () => {}, finish;
+
+  if (style === "split") {
+    root.innerHTML = `<div data-a style="position:absolute;inset:0 0 50% 0;background:${color}"></div><div data-b style="position:absolute;inset:50% 0 0 0;background:${color}"></div>
+      <div data-l style="position:relative;place-self:center;font:800 clamp(28px,5vw,64px)/1 system-ui;letter-spacing:-.02em;overflow:hidden"><span style="display:inline-block">${label || "Loading"}</span></div>
+      <i data-bar style="position:absolute;left:0;top:50%;height:2px;width:100%;background:${accent};transform:scaleX(0);transform-origin:left"></i>`;
+    const bar = root.querySelector("[data-bar]");
+    root.querySelector("[data-l] span").animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 900, easing: EASE.arrive });
+    progressTo = p => { bar.style.transform = `scaleX(${p})`; };
+    finish = async () => {
+      bar.style.opacity = 0;
+      root.querySelector("[data-l]").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+      const o = { duration: 1000, easing: EASE.wipe, fill: "forwards" };
+      root.querySelector("[data-a]").animate([{ transform: "none" }, { transform: "translateY(-100%)" }], o);
+      await root.querySelector("[data-b]").animate([{ transform: "none" }, { transform: "translateY(100%)" }], o).finished;
+    };
+  } else if (style === "stroke") {
+    root.style.background = color;
+    root.innerHTML = `<svg viewBox="0 0 100 100" style="place-self:center;width:min(28vw,180px);overflow:visible"><path d="${svgPath}" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/></svg>`;
+    const path = root.querySelector("path");
+    progressTo = p => { path.style.strokeDashoffset = 1 - p; };
+    path.style.transition = "stroke-dashoffset .5s cubic-bezier(.16,1,.3,1)";
+    finish = async () => { await root.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 700, easing: EASE.wipe, fill: "forwards" }).finished; };
+  } else {
+    root.style.background = color; root.style.alignContent = "end"; root.style.padding = "clamp(16px,3vw,44px)";
+    root.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end"><span style="font:500 13px system-ui;opacity:.7">${label}</span>
+      <span data-n style="font:900 clamp(80px,14vw,220px)/.8 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em">0</span></div>
+      <div style="height:2px;margin-top:18px;background:rgba(255,255,255,.15)"><i data-bar style="display:block;height:100%;background:${accent};transform:scaleX(0);transform-origin:left"></i></div>`;
+    const n = root.querySelector("[data-n]"), bar = root.querySelector("[data-bar]");
+    progressTo = p => { n.textContent = Math.round(p * 100); bar.style.transform = `scaleX(${p})`; };
+    finish = async () => { await root.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], { duration: 1000, easing: EASE.wipe, fill: "forwards" }).finished; };
+  }
+  document.body.append(root);
+  document.documentElement.style.overflow = "hidden";
+
+  // Progress follows real loading (fonts and images) but is smoothed so it never jumps.
+  const imgs = [...document.images].filter(i => !i.complete);
+  let loaded = 0; const total = imgs.length + 1;
+  imgs.forEach(i => { const f = () => loaded++; i.addEventListener("load", f, { once: true }); i.addEventListener("error", f, { once: true }); });
+  document.fonts?.ready.then(() => loaded++);
+  const t0 = performance.now();
+  let shown = 0, raf = 0;
+  const done = new Promise(resolve => {
+    const tick = now => {
+      const real = loaded / total, timeP = Math.min(1, (now - t0) / minTime);
+      const target = now - t0 > maxWait ? 1 : Math.min(real, timeP);
+      shown += (target - shown) * .08; if (target === 1 && 1 - shown < .01) shown = 1;
+      progressTo(shown);
+      if (shown < 1) { raf = requestAnimationFrame(tick); return; }
+      finish().then(() => { root.remove(); document.documentElement.style.overflow = ""; onDone?.(); resolve(); });
+    };
+    raf = requestAnimationFrame(tick);
+  });
+  return { done };
+}

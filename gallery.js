@@ -17,6 +17,14 @@ import { warpStars } from "./src/backgrounds/warp-stars.js";
 import { horizonGrid } from "./src/backgrounds/horizon-grid.js";
 import { constellation } from "./src/backgrounds/constellation.js";
 import { waterRipples } from "./src/backgrounds/water-ripples.js";
+import { lineTerrain } from "./src/backgrounds/line-terrain.js";
+import { holographic } from "./src/backgrounds/holographic.js";
+import { fireflies } from "./src/backgrounds/fireflies.js";
+import { tunnel } from "./src/backgrounds/tunnel.js";
+import { dither } from "./src/backgrounds/dither.js";
+import { smoke } from "./src/backgrounds/smoke.js";
+import { preloader } from "./src/loaders/preloader.js";
+import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
 import { textScramble } from "./src/effects/text-scramble.js";
 import { splitFlap } from "./src/effects/split-flap.js";
@@ -37,6 +45,12 @@ import { scrollProgress } from "./src/effects/scroll-progress.js";
 import { spotlight } from "./src/effects/spotlight.js";
 import { ripple } from "./src/effects/ripple.js";
 import { stackCards } from "./src/effects/stack-cards.js";
+import { svgDraw } from "./src/effects/svg-draw.js";
+import { textWave } from "./src/effects/text-wave.js";
+import { odometer } from "./src/effects/odometer.js";
+import { horizontalScroll } from "./src/effects/horizontal-scroll.js";
+import { skewScroll } from "./src/effects/skew-scroll.js";
+import { buttonFill } from "./src/effects/button-fill.js";
 
 const BACKGROUNDS = [
   { name: "Liquid Gradient", desc: "A silky colour field that folds into itself. The cursor pulls the folds.", run: el => liquidGradient(el), code: `liquidGradient(el, { colors: ["#0B0B10", "#EE4B2B", "#F6D5C8", "#2B0B07"] })` },
@@ -55,6 +69,12 @@ const BACKGROUNDS = [
   { name: "Horizon Grid", desc: "A glowing perspective grid rolling toward a striped sun. The cursor tilts the view.", run: el => horizonGrid(el), code: `horizonGrid(el, { line: "#FF3D7F", sun: "#FFB347" })` },
   { name: "Constellation", desc: "Drifting points joined by fine lines; nearby points reach out to your cursor.", run: el => constellation(el), code: `constellation(el, { line: "#EE4B2B", count: 90 })` },
   { name: "Water Ripples", desc: "A real wave simulation: drag the cursor to make ripples that spread, bounce and fade.", run: el => waterRipples(el), code: `waterRipples(el, { color: "#08262E", rain: true })` },
+  { name: "Line Terrain", desc: "Stacked ridge lines of a landscape rolling toward you, each hiding the ones behind. The cursor lifts a ridge.", run: el => lineTerrain(el), code: `lineTerrain(el, { lines: 46, accent: "#EE4B2B" })` },
+  { name: "Holographic Foil", desc: "Iridescent film shifting through the spectrum as it ripples. The cursor is the light.", run: el => holographic(el), code: `holographic(el, { intensity: 1 })` },
+  { name: "Fireflies", desc: "Soft lights at different depths; near ones blur into bokeh. They scatter from your cursor.", run: el => fireflies(el), code: `fireflies(el, { colors: ["#FFD27A", "#EE4B2B"], count: 70 })` },
+  { name: "Infinite Tunnel", desc: "Flying down a ringed tube forever. The cursor shifts the vanishing point.", run: el => tunnel(el), code: `tunnel(el, { ring: "#EE4B2B", rings: 10 })` },
+  { name: "Dither Gradient", desc: "A moving gradient drawn with a 1-bit dither pattern, like a risograph print.", run: el => dither(el), code: `dither(el, { ink: "#0E0E0E", paper: "#EE4B2B", pixel: 3 })` },
+  { name: "Smoke", desc: "Plumes curling upward, lit warm from below. The cursor stirs a swirl.", run: el => smoke(el), code: `smoke(el, { glow: "#EE4B2B" })` },
 ];
 
 /* ---------- Background cards ---------- */
@@ -120,6 +140,24 @@ scrollProgress({ color: "#EE4B2B" });
 spotlight(demo("spotlight"), { color: "#EE4B2B" });
 ripple(demo("ripple"), { color: "rgba(255,255,255,.55)" });
 stackCards(demo("stackCards"), { top: 90 });
+handles.svgDraw = svgDraw(demo("svgDraw"));
+textWave(demo("textWave"));
+const odo = odometer(demo("odometer"), { value: 2026 });
+handles.odometer = { play: () => odo.set(Math.floor(1000 + Math.random() * 98000)) };
+buttonFill(demo("buttonFill"), { fill: "#EE4B2B", text: "#0E0E0E" });
+skewScroll(document.querySelectorAll('[data-fx="skewScroll"] img'), { max: 7 });
+horizontalScroll(demo("horizontalScroll"), { track: ".hs-track" });
+
+/* Loaders and transitions, played on demand */
+document.querySelectorAll("[data-loader]").forEach(b => b.addEventListener("click", () =>
+  preloader({ style: b.dataset.loader, label: "Yuvaraj Kapaka", once: false, minTime: 1600 })));
+const transitions = Object.fromEntries(["wipe", "circle", "stack"].map(s => [s, pageTransition({ style: s, intercept: false, color: s === "stack" ? "#0E0E0E" : "#EE4B2B", accent: "#EE4B2B" })]));
+document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", async e => {
+  const t = transitions[b.dataset.pt];
+  await t.cover(e.clientX, e.clientY);
+  await new Promise(r => setTimeout(r, 350));          // stands in for the next page loading
+  await t.uncover();
+}));
 document.querySelectorAll(".fx").forEach(card => {
   card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
 });
