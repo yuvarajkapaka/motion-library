@@ -29,6 +29,14 @@ import { moire } from "./src/backgrounds/moire.js";
 import { gradientBlob } from "./src/backgrounds/gradient-blob.js";
 import { ascii } from "./src/backgrounds/ascii.js";
 import { pointSphere } from "./src/backgrounds/point-sphere.js";
+import { glassBlobs } from "./src/backgrounds/glass-blobs.js";
+import { neonWaves } from "./src/backgrounds/neon-waves.js";
+import { flutedGlass } from "./src/backgrounds/fluted-glass.js";
+import { lightBeams } from "./src/backgrounds/light-beams.js";
+import { eventHorizon } from "./src/backgrounds/event-horizon.js";
+import { oceanSunset } from "./src/backgrounds/ocean-sunset.js";
+import { nebula } from "./src/backgrounds/nebula.js";
+import { particleText } from "./src/backgrounds/particle-text.js";
 import { preloader } from "./src/loaders/preloader.js";
 import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
@@ -99,6 +107,14 @@ const BACKGROUNDS = [
   { name: "Gradient Blob", desc: "One soft organic shape, breathing and shifting colour, with fine grain. The cursor pulls it.", run: el => gradientBlob(el), code: `gradientBlob(el, { colors: ["#EE4B2B", "#FF9A62", "#7A5CFF"] })` },
   { name: "ASCII Field", desc: "A moving landscape drawn in characters; bright spots turn red. The cursor sends a ripple through the text.", run: el => ascii(el), code: `ascii(el, { accent: "#EE4B2B", cell: 14 })` },
   { name: "Point Sphere", desc: "A 3D cloud of points turning slowly as waves ripple through it. Move across it to tilt. Also comes as a torus.", run: el => pointSphere(el), code: `pointSphere(el, { shape: "sphere" | "torus", count: 1600 })` },
+  { name: "Glass Blobs", desc: "Glossy 3D drops of liquid glass that drift, merge and split under studio lights, with a soap-film sheen. A drop follows your cursor.", run: el => glassBlobs(el), code: `glassBlobs(el, { tint: "#FF5A36", glow: "#8A7CFF" })` },
+  { name: "Neon Waves", desc: "A ribbon of glowing lines flowing and twisting across the screen; crossings burn brighter. The ribbon leans to your cursor.", run: el => neonWaves(el), code: `neonWaves(el, { colors: ["#FF4D2E", "#8B6CFF"], lines: 18 })` },
+  { name: "Fluted Glass", desc: "Soft colour blooms seen through reeded glass, each reed a little lens with a rainbow edge. One bloom follows your cursor.", run: el => flutedGlass(el), code: `flutedGlass(el, { colors: ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], reeds: 18 })` },
+  { name: "Light Beams", desc: "Shafts of light pouring through haze, slowly sweeping, with dust that only shows inside the beams. The cursor moves the light.", run: el => lightBeams(el), code: `lightBeams(el, { light: "#FFD9A8" })` },
+  { name: "Event Horizon", desc: "A black hole with a blazing accretion disk bent over the top by gravity, a photon ring and lensed stars. The cursor tilts the view.", run: el => eventHorizon(el), code: `eventHorizon(el, { warm: "#FF8A3D", size: .1 })` },
+  { name: "Ocean Sunset", desc: "An endless sea under a low sun; the waves glitter in a path toward you and fade into haze. The cursor moves the sun.", run: el => oceanSunset(el), code: `oceanSunset(el, { horizon: "#FF8A5B", sun: "#FFB36B" })` },
+  { name: "Nebula", desc: "Churning clouds of glowing gas with bright cores, dark dust lanes and twinkling stars, with gentle parallax under the cursor.", run: el => nebula(el), code: `nebula(el, { colors: ["#4A2BC2", "#E8406A", "#FFC39A"] })` },
+  { name: "Particle Text", desc: "Thousands of particles assemble into a word, hold, burst and re-form as the next. The cursor pushes them like sand.", run: el => particleText(el, { words: ["Motion", "Library", "Yuvaraj"] }), code: `particleText(el, { words: ["Your", "Name"] })` },
 ];
 
 /* ---------- Background cards ---------- */
@@ -106,6 +122,7 @@ const grid = document.getElementById("bgGrid");
 BACKGROUNDS.forEach((b, i) => {
   const card = document.createElement("article");
   card.className = "card";
+  card.id = "bg-" + b.name.toLowerCase().replace(/[^a-z]+/g, "-");
   card.innerHTML = `
     <div class="stage${b.overlay ? " overlay-demo" : ""}"><span class="label">${b.name}</span><button class="open" type="button">Full screen</button></div>
     <h3>${b.name}</h3><p>${b.desc}</p><code>${b.code.replace(/</g, "&lt;")}</code>`;

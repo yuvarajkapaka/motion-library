@@ -43,6 +43,14 @@ Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds c
 | `gradient-blob.js` | One soft breathing blob with grain, for calm heroes | `gradientBlob(el, { colors: [a, b, c], bg, size, grain })` |
 | `ascii.js` | A moving landscape drawn in characters (canvas 2D) | `ascii(el, { ink, accent, bg, cell, chars })` |
 | `point-sphere.js` | A 3D point cloud, sphere or torus, that tilts toward the cursor (canvas 2D) | `pointSphere(el, { shape: "sphere" \| "torus", color, accent, count })` |
+| `glass-blobs.js` | Raymarched 3D liquid-glass drops that merge and split under studio lights; a drop follows the cursor | `glassBlobs(el, { tint, glow, bg })` |
+| `neon-waves.js` | A twisting ribbon of glowing lines; crossings burn brighter | `neonWaves(el, { colors: [a, b], lines, amplitude })` |
+| `fluted-glass.js` | Colour blooms seen through reeded glass, with a chromatic edge | `flutedGlass(el, { colors: [4], reeds, refraction })` |
+| `light-beams.js` | God rays through haze with dust motes lit only inside the beams | `lightBeams(el, { light, bg, dust, intensity })` |
+| `event-horizon.js` | A black hole: lensed accretion disk, photon ring, lensed stars | `eventHorizon(el, { hot, warm, cool, size })` |
+| `ocean-sunset.js` | Endless sea with a glittering sun path; the cursor moves the sun | `oceanSunset(el, { skyTop, horizon, sun, deep })` |
+| `nebula.js` | Glowing gas clouds, dust lanes and twinkling stars with parallax | `nebula(el, { colors: [a, b, c], density })` |
+| `particle-text.js` | Particles assemble into words, burst and re-form; the cursor pushes them (canvas 2D) | `particleText(el, { words: ["Your", "Name"], colors, font, stretch })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -147,6 +155,7 @@ useEffect(() => { const bg = aurora(ref.current); return () => bg.destroy(); }, 
 - **No-JS safe:** effects work on your real text, so the content is there without JavaScript.
 - **One easing language** (`src/core/util.js`): arrivals are fast then soft, and wipes ease in and out.
 - **Shared runners:** shader backgrounds use `src/core/shader-canvas.js`, and canvas-2D ones use `src/core/canvas-loop.js`. Both handle sizing, the pointer, pausing and reduced motion, so a new background is mostly its drawing code.
+- **Heavier pieces:** Glass Blobs (raymarched 3D) and Nebula (layered noise) cost the most GPU. Use one per page, in a hero, and they pause when scrolled away.
 - **WebGL limit:** browsers allow about 16 live WebGL canvases per page. The gallery mounts previews only while they're on screen; on a real site you'll usually use one or two.
 
 ## Credits
