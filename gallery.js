@@ -9,6 +9,14 @@ import { dotWave } from "./src/backgrounds/dot-wave.js";
 import { flowField } from "./src/backgrounds/flow-field.js";
 import { ferrofluid } from "./src/backgrounds/ferrofluid.js";
 import { filmGrain } from "./src/backgrounds/film-grain.js";
+import { gradientMesh } from "./src/backgrounds/gradient-mesh.js";
+import { silk } from "./src/backgrounds/silk.js";
+import { caustics } from "./src/backgrounds/caustics.js";
+import { voronoi } from "./src/backgrounds/voronoi.js";
+import { warpStars } from "./src/backgrounds/warp-stars.js";
+import { horizonGrid } from "./src/backgrounds/horizon-grid.js";
+import { constellation } from "./src/backgrounds/constellation.js";
+import { waterRipples } from "./src/backgrounds/water-ripples.js";
 import { textRise } from "./src/effects/text-rise.js";
 import { textScramble } from "./src/effects/text-scramble.js";
 import { splitFlap } from "./src/effects/split-flap.js";
@@ -19,6 +27,16 @@ import { reveal } from "./src/effects/reveal.js";
 import { wordLight } from "./src/effects/word-light.js";
 import { counter } from "./src/effects/counter.js";
 import { glitch } from "./src/effects/glitch.js";
+import { tilt } from "./src/effects/tilt.js";
+import { parallax } from "./src/effects/parallax.js";
+import { imageTrail } from "./src/effects/image-trail.js";
+import { typewriter } from "./src/effects/typewriter.js";
+import { stagger } from "./src/effects/stagger.js";
+import { highlight } from "./src/effects/highlight.js";
+import { scrollProgress } from "./src/effects/scroll-progress.js";
+import { spotlight } from "./src/effects/spotlight.js";
+import { ripple } from "./src/effects/ripple.js";
+import { stackCards } from "./src/effects/stack-cards.js";
 
 const BACKGROUNDS = [
   { name: "Liquid Gradient", desc: "A silky colour field that folds into itself. The cursor pulls the folds.", run: el => liquidGradient(el), code: `liquidGradient(el, { colors: ["#0B0B10", "#EE4B2B", "#F6D5C8", "#2B0B07"] })` },
@@ -29,6 +47,14 @@ const BACKGROUNDS = [
   { name: "Flow Field", desc: "Thousands of particles drifting along an invisible current, leaving silky threads. The cursor stirs it.", run: el => flowField(el), code: `flowField(el, { colors: ["#EE4B2B", "#F2F0EB"], count: 1800 })` },
   { name: "Ferrofluid", desc: "A liquid-metal sphere rippled by harmonic waves; ripples lean toward the cursor.", run: el => ferrofluid(el, { accent: "#EE4B2B", accent2: "#F4F1EC" }), code: `ferrofluid(el, { accent: "#EE4B2B" })`, square: true },
   { name: "Film Grain", desc: "Moving 16mm grain and warm light leaks. A transparent texture you lay over any section.", run: el => filmGrain(el), code: `filmGrain(overlayEl, { grain: .09, leakStrength: .5 })`, overlay: true },
+  { name: "Gradient Mesh", desc: "Big soft blobs of colour drifting and blending. Calm, bright, polished.", run: el => gradientMesh(el), code: `gradientMesh(el, { colors: ["#EE4B2B", "#FFB199", "#7A5CFF", "#00C2FF"] })` },
+  { name: "Silk", desc: "Folds of satin flowing slowly, catching a sheen on each ridge. The cursor calms the folds.", run: el => silk(el), code: `silk(el, { color: "#B8321C", sheen: "#FFD2C4" })` },
+  { name: "Caustics", desc: "The shifting web of light on the floor of a pool. The cursor bends the water.", run: el => caustics(el), code: `caustics(el, { water: "#05303B", light: "#C4FFF6" })` },
+  { name: "Voronoi", desc: "Drifting cells like frosted glass tiles with glowing seams; cells near the cursor light up.", run: el => voronoi(el), code: `voronoi(el, { edge: "#EE4B2B", size: 6 })` },
+  { name: "Warp Stars", desc: "A starfield streaming toward you; near stars stretch into streaks. The cursor steers.", run: el => warpStars(el), code: `warpStars(el, { tint: "#FF8A6B" })` },
+  { name: "Horizon Grid", desc: "A glowing perspective grid rolling toward a striped sun. The cursor tilts the view.", run: el => horizonGrid(el), code: `horizonGrid(el, { line: "#FF3D7F", sun: "#FFB347" })` },
+  { name: "Constellation", desc: "Drifting points joined by fine lines; nearby points reach out to your cursor.", run: el => constellation(el), code: `constellation(el, { line: "#EE4B2B", count: 90 })` },
+  { name: "Water Ripples", desc: "A real wave simulation: drag the cursor to make ripples that spread, bounce and fade.", run: el => waterRipples(el), code: `waterRipples(el, { color: "#08262E", rain: true })` },
 ];
 
 /* ---------- Background cards ---------- */
@@ -84,6 +110,16 @@ marquee(demo("marquee"), { speed: 70 });
 magnetic(demo("magnetic"));
 wordLight(demo("wordLight"));
 cursor({ color: "#EE4B2B" });
+tilt(demo("tilt"), { max: 12 });
+parallax(demo("parallax"), { pointer: 40 });
+imageTrail(demo("imageTrail"), { images: ["assets/sample.webp", "assets/campus-board.webp", "assets/dub-review.webp", "assets/finova.webp", "assets/dukaan-studio.webp"], size: 240 });
+typewriter(demo("typewriter"), { phrases: ["build apps.", "ship AI tools.", "design with motion.", "love good type."] });
+handles.stagger = stagger(demo("stagger"));
+highlight(document.querySelectorAll('[data-fx="highlight"] mark'));
+scrollProgress({ color: "#EE4B2B" });
+spotlight(demo("spotlight"), { color: "#EE4B2B" });
+ripple(demo("ripple"), { color: "rgba(255,255,255,.55)" });
+stackCards(demo("stackCards"), { top: 90 });
 document.querySelectorAll(".fx").forEach(card => {
   card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
 });

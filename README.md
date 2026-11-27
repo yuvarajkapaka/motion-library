@@ -23,6 +23,14 @@ Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds c
 | `flow-field.js` | Particles tracing an invisible current (canvas 2D) | `flowField(el, { colors: [a, b], bg, count, trail, width })` |
 | `ferrofluid.js` | Liquid-metal sphere with harmonic ripples (WebGL2) | `ferrofluid(el, { accent, accent2 })` and `.setAmp(n)` |
 | `film-grain.js` | 24 fps film grain and warm light leaks, a transparent overlay | `filmGrain(overlayEl, { grain, leak, leak2, leakStrength })` |
+| `gradient-mesh.js` | Big soft colour blobs drifting and blending | `gradientMesh(el, { colors: [a, b, c, d], bg, softness })` |
+| `silk.js` | Satin folds flowing, sheen on each ridge | `silk(el, { color, shade, sheen, folds })` |
+| `caustics.js` | Pool-floor light patterns; the cursor bends the water | `caustics(el, { water, deep, light, scale })` |
+| `voronoi.js` | Drifting glass cells with glowing seams | `voronoi(el, { base, cell, edge, glow, size })` |
+| `warp-stars.js` | Starfield streaming toward you; the cursor steers | `warpStars(el, { color, tint, bg, density })` |
+| `horizon-grid.js` | Perspective grid rolling toward a striped sun | `horizonGrid(el, { line, sky: [a, b], sun, ground, showSun })` |
+| `constellation.js` | Points linked by lines, reaching for the cursor (canvas 2D) | `constellation(el, { dot, line, bg, count, link })` |
+| `water-ripples.js` | Real wave simulation; drag to make ripples (WebGL2) | `waterRipples(el, { color, deep, light, rain, damping })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -40,6 +48,16 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `word-light.js` | Words light up as you scroll through a paragraph | `wordLight(el, { from, start, end })` |
 | `counter.js` | Number rolls up when it enters view | `counter(el, { to, prefix, suffix, decimals })` |
 | `glitch.js` | Short RGB-split and scanline burst | `glitch(el, { trigger: "hover" \| "interval" })` |
+| `tilt.js` | Card tilts in 3D toward the cursor with a glare | `tilt(el, { max, glare, scale })` |
+| `parallax.js` | Layers with `data-depth` move at different speeds | `parallax(scene, { pointer, scroll })` |
+| `image-trail.js` | Cursor drops a trail of images that fade | `imageTrail(area, { images: [...], size, spacing })` |
+| `typewriter.js` | Types and cycles phrases with a caret | `typewriter(el, { phrases: [...], loop })` |
+| `stagger.js` | List or grid items arrive one after another | `stagger(el, { items, each, distance })` |
+| `highlight.js` | Marker stroke sweeps behind key words | `highlight(markEls, { color, thickness })` |
+| `scroll-progress.js` | Reading-progress bar along the top | `scrollProgress({ color, height, target })` |
+| `spotlight.js` | Shared glow follows the cursor across cards | `spotlight(grid, { cards, color, size })` |
+| `ripple.js` | Ink ring from the exact click point | `ripple(buttons, { color })` |
+| `stack-cards.js` | Cards stick and pile up as you scroll | `stackCards(stack, { top, gap, shrink })` |
 
 Effects that play once return `{ play() }` for replaying; continuous ones return `{ destroy() }`.
 

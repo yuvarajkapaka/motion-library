@@ -19,7 +19,7 @@
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Eight live backgrounds and ten animation effects, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Sixteen live backgrounds and twenty animation effects, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -93,6 +93,63 @@
         <div class="fx-info"><h3>Glitch</h3><p>A short burst of RGB split and sliced scanlines, then clean again. Hover it.</p><code>glitch(el, { trigger: "hover" })</code><button class="replay" type="button">Replay</button></div>
       </article>
 
+
+      <article class="fx" data-fx="tilt">
+        <div class="fx-stage"><div class="demo-tilt" data-demo><span>3D tilt</span><small>Move over me</small></div></div>
+        <div class="fx-info"><h3>Tilt</h3><p>A card tilts toward the cursor with a soft glare sweeping across it.</p><code>tilt(card, { max: 10 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="parallax">
+        <div class="fx-stage demo-parallax" data-demo>
+          <span class="pl pl-1" data-depth=".2"></span><span class="pl pl-2" data-depth=".5"></span><span class="pl pl-3" data-depth="1">Depth</span>
+        </div>
+        <div class="fx-info"><h3>Parallax</h3><p>Layers move at different speeds with the pointer (or scroll), so a flat scene gains depth.</p><code>parallax(scene, { pointer: 30 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="imageTrail">
+        <div class="fx-stage demo-trail" data-demo><p>Sweep the cursor across this area</p></div>
+        <div class="fx-info"><h3>Image Trail</h3><p>Moving the cursor drops a trail of images that pop in, drift and fade.</p><code>imageTrail(area, { images: ["a.webp", "b.webp"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="typewriter">
+        <div class="fx-stage"><p class="demo-type">I&nbsp;<span data-demo>build apps.</span></p></div>
+        <div class="fx-info"><h3>Typewriter</h3><p>Types a line with a caret, and can cycle through phrases, deleting and retyping.</p><code>typewriter(el, { phrases: ["…", "…"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="stagger">
+        <div class="fx-stage"><ul class="demo-list" data-demo><li>Research</li><li>Design</li><li>Build</li><li>Test</li><li>Ship</li></ul></div>
+        <div class="fx-info"><h3>Stagger</h3><p>Items arrive one after another, rising and sharpening from a soft blur.</p><code>stagger(list, { each: 70 })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="highlight">
+        <div class="fx-stage fx-paper"><p class="demo-hl" data-demo>I care most about <mark>the part that makes it actually work</mark>, not just the part people see.</p></div>
+        <div class="fx-info"><h3>Highlight</h3><p>A marker stroke sweeps behind the words that matter as they scroll in.</p><code>highlight(markEls, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="scrollProgress">
+        <div class="fx-stage"><p class="demo-note">Look at the very top of this page: the red line filling up as you scroll is this effect.</p></div>
+        <div class="fx-info"><h3>Scroll Progress</h3><p>A thin bar that fills as you read down the page, or through one article.</p><code>scrollProgress({ color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="spotlight">
+        <div class="fx-stage demo-spot" data-demo><div>DukaanShoot</div><div>Campus Connect</div><div>Dub Studio</div><div>FINOVA</div></div>
+        <div class="fx-info"><h3>Spotlight</h3><p>One shared light follows the cursor across a group of cards; borders brighten near it.</p><code>spotlight(grid, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="ripple">
+        <div class="fx-stage"><button class="demo-btn" type="button" data-demo>Click me</button></div>
+        <div class="fx-info"><h3>Ripple</h3><p>A ring of ink spreads from the exact point you pressed.</p><code>ripple(buttons)</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="stackCards">
+        <div class="fx-stage fx-stack"><div class="demo-stack" data-demo>
+          <article style="--c:#EE4B2B"><b>1</b><span>Card one sticks, the next slides over it.</span></article>
+          <article style="--c:#F2F0EB"><b>2</b><span>Cards underneath shrink and darken.</span></article>
+          <article style="--c:#7A5CFF"><b>3</b><span>So they read as a physical stack.</span></article>
+          <article style="--c:#00C2FF"><b>4</b><span>Keep scrolling.</span></article>
+        </div></div>
+        <div class="fx-info"><h3>Stack Cards</h3><p>Cards stick and pile up as you scroll, each new one sliding over the last.</p><code>stackCards(stack, { top: 80 })</code></div>
+      </article>
     </div>
   </section>
 
