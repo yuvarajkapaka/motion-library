@@ -1,6 +1,6 @@
 /* Reveal — show an image or block as it scrolls in, three ways:
      "curtain": a coloured panel slides off the content, then the content settles
-     "mask":    the content rises up through a clip mask, image scaling down from 1.15
+     "mask":    the content opens downward through a clip mask, image scaling down from 1.15
      "wipe":    the content wipes open from left to right
    reveal(el, { mode: "curtain", color: "#EE4B2B", duration: 1200 })          */
 import { inView, reduced, EASE } from "../core/util.js";
@@ -16,7 +16,9 @@ export function reveal(el, { mode = "mask", color = "#EE4B2B", duration = 1200, 
     curtain.style.cssText = `position:absolute;inset:0;background:${color};transform-origin:right;z-index:2`;
     el.append(curtain);
   }
-  const hidden = { mask: "inset(100% 0 0 0)", wipe: "inset(0 100% 0 0)", curtain: "inset(0 0 0 0)" }[mode];
+  // Hidden states keep a zero-size sliver at the top/left edge: a fully clipped element reports 0% visible
+  // to IntersectionObserver, so we trigger on threshold 0 as soon as that edge scrolls in.
+  const hidden = { mask: "inset(0 0 100% 0)", wipe: "inset(0 100% 0 0)", curtain: "inset(0 0 0 0)" }[mode];
   if (!reduced()) el.style.clipPath = hidden;
   else curtain?.remove();
 
@@ -32,6 +34,6 @@ export function reveal(el, { mode = "mask", color = "#EE4B2B", duration = 1200, 
       .onfinish = () => { el.style.clipPath = ""; };
     media?.animate([{ transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: duration * 1.4, delay, easing: EASE.arrive, fill: "backwards" });
   };
-  if (trigger === "now") play(); else inView(el, play);
+  if (trigger === "now") play(); else inView(el, play, { threshold: 0, rootMargin: "0px 0px -12% 0px" });
   return { play };
 }
