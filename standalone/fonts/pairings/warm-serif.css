@@ -1,0 +1,7 @@
+/* Warm serif: Fraunces with Commissioner. Studios, food, culture, personal sites. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Commissioner:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Commissioner", system-ui, sans-serif;
+}

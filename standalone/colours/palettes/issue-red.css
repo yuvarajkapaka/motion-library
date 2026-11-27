@@ -1,0 +1,10 @@
+/* Issue Red (light): Editorial, confident. One loud accent on white.
+   Text 19.3:1, muted 6:1, accent 3.7:1 on the background. */
+:root {
+  --bg: #FFFFFF;
+  --surface: #F3F1EE;
+  --ink: #0E0E0E;
+  --muted: #636363;
+  --accent: #EE4B2B;
+  --accent2: #0E0E0E;
+}

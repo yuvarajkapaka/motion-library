@@ -1,0 +1,10 @@
+/* Mono Lime (dark): Black, white and one acid green. Loud, technical.
+   Text 17.2:1, muted 6:1, accent 15.1:1 on the background. */
+:root {
+  --bg: #0E0E0E;
+  --surface: #1A1A1A;
+  --ink: #F2F2F2;
+  --muted: #8F8F8F;
+  --accent: #C6F432;
+  --accent2: #FFFFFF;
+}

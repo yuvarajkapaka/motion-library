@@ -1,0 +1,10 @@
+/* Saffron (light): Turmeric, saffron and leaf green on warm white.
+   Text 15.9:1, muted 6:1, accent 3.1:1 on the background. */
+:root {
+  --bg: #FFF8EC;
+  --surface: #FBE7C6;
+  --ink: #2A1A0E;
+  --muted: #755B43;
+  --accent: #D9730D;
+  --accent2: #137A2E;
+}

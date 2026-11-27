@@ -1,0 +1,7 @@
+/* Art gallery: Syne with Hanken Grotesk. Exhibitions, creative studios, experimental. */
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Hanken+Grotesk:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-text: "Hanken Grotesk", system-ui, sans-serif;
+}

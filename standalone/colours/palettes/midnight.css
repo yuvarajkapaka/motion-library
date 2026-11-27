@@ -1,0 +1,10 @@
+/* Midnight Studio (dark): Dark product UI with a soft periwinkle.
+   Text 16.2:1, muted 6.4:1, accent 7.5:1 on the background. */
+:root {
+  --bg: #0B0D12;
+  --surface: #161A24;
+  --ink: #E8EAF0;
+  --muted: #8E94A4;
+  --accent: #7C9CFF;
+  --accent2: #FFB86B;
+}

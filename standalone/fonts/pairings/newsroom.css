@@ -1,0 +1,7 @@
+/* Newsroom: Gloock with Schibsted Grotesk. News, journals, research, essays. */
+@import url("https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Gloock", Georgia, serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+}

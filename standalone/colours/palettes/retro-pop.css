@@ -1,0 +1,10 @@
+/* Retro Pop (light): Cream, navy, tomato and teal. Playful, 70s print.
+   Text 14.7:1, muted 6.7:1, accent 3.2:1 on the background. */
+:root {
+  --bg: #FFF4E0;
+  --surface: #FFE4BD;
+  --ink: #1E1B4B;
+  --muted: #555182;
+  --accent: #F2502E;
+  --accent2: #1E9E94;
+}

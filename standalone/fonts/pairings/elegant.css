@@ -1,0 +1,7 @@
+/* Elegant: Cormorant Garamond with Karla. Hotels, beauty, jewellery, invitations. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Karla:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Cormorant Garamond", Garamond, serif;
+  --font-text: "Karla", system-ui, sans-serif;
+}

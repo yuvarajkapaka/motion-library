@@ -1,0 +1,7 @@
+/* Industrial: Big Shoulders Display with Barlow. Sport, automotive, construction, gaming. */
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400..900&family=Barlow:wght@400;500;600&display=swap");
+
+:root {
+  --font-display: "Big Shoulders Display", Impact, sans-serif;
+  --font-text: "Barlow", system-ui, sans-serif;
+}

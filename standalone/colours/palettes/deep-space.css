@@ -1,0 +1,10 @@
+/* Deep Space (dark): Near-black navy, cyan and violet. Sci-fi, AI.
+   Text 16.8:1, muted 6.7:1, accent 11.3:1 on the background. */
+:root {
+  --bg: #070A14;
+  --surface: #111628;
+  --ink: #E6ECFF;
+  --muted: #8B95B8;
+  --accent: #35D6F0;
+  --accent2: #9B7BFF;
+}

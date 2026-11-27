@@ -1,0 +1,7 @@
+/* Poster: Anton with Work Sans. Events, sport, music, big statements. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Anton", Impact, sans-serif;
+  --font-text: "Work Sans", system-ui, sans-serif;
+}

@@ -1,0 +1,7 @@
+/* Quiet luxury: Instrument Serif with Instrument Sans. Agencies, architecture, fashion. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+}

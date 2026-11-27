@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Chrome · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Liquid Chrome</h1>
+  <p>Molten polished metal folding slowly, with reflections sliding along each fold. The cursor presses a dent.</p>
+  <code>liquidChrome(el, { tint: &quot;#EE4B2B&quot; })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __core_shader_canvas = (() => {
+/* ==================================================================
+   shaderCanvas — runs one fragment shader across an element.
+   Shared by every shader background in the library.
+
+   Handles: canvas sizing + device pixel ratio, a pointer that eases
+   toward the cursor, pausing when off-screen or the tab is hidden,
+   and prefers-reduced-motion (renders a single still frame).
+
+   Uniforms always available to the shader:
+     uniform float uTime;   // seconds
+     uniform vec2  uRes;    // canvas size in pixels
+     uniform vec2  uMouse;  // pointer, 0..1, eased (0.5, 0.5 when idle)
+     uniform float uHover;  // 0..1, eases to 1 while the pointer is over
+   ================================================================== */
+
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const hexToRgb = hex => {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerArea, stillTime = 4 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: "high-performance" });
+  if (!gl) { el.classList.add("motion-no-gl"); return { set() {}, destroy() {}, canvas: null }; }
+  el.prepend(canvas);
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); throw new Error("shader compile failed"); } return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision highp float;\nuniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uHover;\n" + frag));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  // One triangle that covers the whole viewport.
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const U = {}; const uloc = n => (U[n] ??= gl.getUniformLocation(prog, n));
+  const setU = (name, v) => {
+    const l = uloc(name); if (l == null) return;
+    if (typeof v === "string") v = hexToRgb(v);
+    if (typeof v === "number") gl.uniform1f(l, v);
+    else if (v.length === 2) gl.uniform2fv(l, v);
+    else if (v.length === 3) gl.uniform3fv(l, v);
+    else if (v.length === 4) gl.uniform4fv(l, v);
+  };
+  Object.entries(uniforms).forEach(([k, v]) => setU(k, v));
+
+  let w = 1, h = 1;
+  const resize = () => {
+    const r = Math.min(devicePixelRatio || 1, dpr);
+    w = Math.max(1, Math.round(el.clientWidth * r)); h = Math.max(1, Math.round(el.clientHeight * r));
+    canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h);
+    if (!running) draw();
+  };
+
+  let time = reduced ? stillTime : 0, hover = 0, hoverT = 0;
+  const m = [.5, .5], mT = [.5, .5];
+  const draw = () => {
+    setU("uTime", time); setU("uRes", [w, h]); setU("uMouse", m); setU("uHover", hover);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  let running = false, raf = 0, prev = 0, visible = true;
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min((now - (prev || now)) / 1000, .05); prev = now;
+    time += dt * speed;
+    m[0] += (mT[0] - m[0]) * .06; m[1] += (mT[1] - m[1]) * .06; hover += (hoverT - hover) * .06;
+    draw();
+  };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; prev = 0; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+  const area = pointerArea || el;
+  const onMove = e => { const b = el.getBoundingClientRect(); mT[0] = (e.clientX - b.left) / b.width; mT[1] = 1 - (e.clientY - b.top) / b.height; hoverT = 1; };
+  const onLeave = () => { mT[0] = .5; mT[1] = .5; hoverT = 0; };
+  if (!reduced) { area.addEventListener("pointermove", onMove); area.addEventListener("pointerleave", onLeave); }
+
+  const ro = new ResizeObserver(resize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  resize(); draw(); start();
+
+  return {
+    canvas,
+    /** Change a uniform live, e.g. set("uColorA", "#ff0044"). */
+    set(name, v) { setU(name, v); if (!running) draw(); },
+    destroy() {
+      stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+      area.removeEventListener("pointermove", onMove); area.removeEventListener("pointerleave", onLeave);
+      gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.remove();
+    },
+  };
+}
+
+/* Shared GLSL: 2D/3D simplex noise and fractal sums (Ashima / Stefan Gustavson, MIT). */
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec2 mod289(vec2 x){return x-floor(x*(1./289.))*289.;}
+vec3 permute(vec3 x){return mod289(((x*34.)+1.)*x);}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec2 v){
+  const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
+  vec2 i=floor(v+dot(v,C.yy)); vec2 x0=v-i+dot(i,C.xx);
+  vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
+  vec4 x12=x0.xyxy+C.xxzz; x12.xy-=i1; i=mod289(i);
+  vec3 p=permute(permute(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));
+  vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.); m=m*m; m=m*m;
+  vec3 x=2.*fract(p*C.www)-1.; vec3 h=abs(x)-.5; vec3 ox=floor(x+.5); vec3 a0=x-ox;
+  m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
+  vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw; return 130.*dot(m,g);
+}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy; i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx; vec4 j=p-49.*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_); vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw); vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*snoise(p); p*=2.02; a*=.5; } return s; }
+float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*snoise(p); p*=2.02; a*=.5; } return s; }
+`;
+return { hexToRgb, shaderCanvas, NOISE };
+})();
+
+const __backgrounds_liquid_chrome = (() => {
+const { shaderCanvas, NOISE } = __core_shader_canvas;
+/* Liquid Chrome — molten polished metal folding slowly; bright reflections
+   slide along each fold. The cursor presses a dent into the surface.
+
+   liquidChrome(el, { tint: "#EE4B2B", scale: 1 })                          */
+
+
+function liquidChrome(el, { tint = "#EE4B2B", dark = "#050608", scale = 1, speed = 1 } = {}) {
+  return shaderCanvas(el, {
+    speed, dpr: 1.25,
+    uniforms: { uTint: tint, uDark: dark, uScale: scale },
+    frag: `
+uniform vec3 uTint, uDark; uniform float uScale;
+${NOISE}
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 p = (gl_FragCoord.xy - .5 * uRes) / min(uRes.x, uRes.y) * uScale;
+  vec2 m = (uMouse - .5) * vec2(uRes.x / uRes.y, 1.) * uScale;
+  float md = length(p - m);
+  p += (p - m) * uHover * .35 * exp(-md * md * 9.);              // dent around the cursor
+  float t = uTime * .07;
+  p *= .55;                                                         // big, slow folds
+  vec2 q = vec2(fbm(vec3(p, t)), fbm(vec3(p + 4.7, t)));
+  float f = fbm(vec3(p * 1.1 + q * 1.3, t * .8));
+  float h = f * 1.7 + q.x * .6;
+  float band = pow(.5 + .5 * cos(h * 5.2), 1.5);                   // reflection bands
+  vec3 col = mix(uDark, vec3(.93, .94, .96), band);
+  col = mix(col, uTint * .9, (1. - band) * smoothstep(.1, .6, q.y + .3) * .55);   // tinted shadows
+  col += pow(band, 14.) * .35;                                      // hot highlight
+  col *= 1. - .35 * pow(length(uv - .5) * 1.25, 2.);
+  gl_FragColor = vec4(col, 1.);
+}` });
+}
+return { liquidChrome };
+})();
+
+const { liquidChrome } = __backgrounds_liquid_chrome;
+
+const stage = document.getElementById("stage");
+(el => liquidChrome(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>

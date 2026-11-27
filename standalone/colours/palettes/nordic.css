@@ -1,0 +1,10 @@
+/* Nordic (light): Cool greys, frost blue and a berry red.
+   Text 10.8:1, muted 6.4:1, accent 4.5:1 on the background. */
+:root {
+  --bg: #ECEFF4;
+  --surface: #DCE2EB;
+  --ink: #2E3440;
+  --muted: #4C566A;
+  --accent: #4C6F9E;
+  --accent2: #BF616A;
+}

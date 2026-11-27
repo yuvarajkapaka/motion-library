@@ -1,0 +1,10 @@
+/* Terracotta (light): Clay, sand and slate. Warm and handmade.
+   Text 14.3:1, muted 5.3:1, accent 3.9:1 on the background. */
+:root {
+  --bg: #F6EFE7;
+  --surface: #EBDDCD;
+  --ink: #2A1D16;
+  --muted: #735E50;
+  --accent: #C4552D;
+  --accent2: #2F4F4F;
+}

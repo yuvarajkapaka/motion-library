@@ -1,0 +1,10 @@
+/* Matcha (light): Tea green and charcoal. Quiet, wellness.
+   Text 13.6:1, muted 5.5:1, accent 4.2:1 on the background. */
+:root {
+  --bg: #F2F4EC;
+  --surface: #E2E7D3;
+  --ink: #23281D;
+  --muted: #5D6551;
+  --accent: #5E7F22;
+  --accent2: #3B3B3B;
+}

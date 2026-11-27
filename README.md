@@ -11,6 +11,24 @@ python -m http.server 8091
 
 Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds can be opened full screen, and effects have a Replay button.
 
+## Single files (`standalone/`)
+
+Every piece also exists as its own HTML file, sorted into folders. Open `standalone/index.html`, or double-click any file. No server is needed, and each file has its code, styles and images inside, so you can copy one anywhere or send it to someone.
+
+```
+standalone/
+  index.html                  list of everything
+  backgrounds/*.html          36 full-screen backgrounds (press H to hide the info panel)
+  effects/*.html              36 effects, one demo per file
+  loaders/                    preloaders and page transitions
+  colours/palette-tools.html  generator and curated palettes
+  colours/palettes/*.css      one CSS file per palette
+  fonts/font-pairings.html    specimens and the type scale
+  fonts/pairings/*.css        one CSS file per pairing
+```
+
+The folder is generated from the gallery. After adding or changing a piece, rebuild it with `node tools/build-standalone.mjs`.
+
 ## Backgrounds (`src/backgrounds/`)
 
 | File | What it is | Call |

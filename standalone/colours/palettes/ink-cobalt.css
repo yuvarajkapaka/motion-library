@@ -1,0 +1,10 @@
+/* Ink and Cobalt (light): Paper, ink and a printer's blue. Calm and literary.
+   Text 15.4:1, muted 5.7:1, accent 6.6:1 on the background. */
+:root {
+  --bg: #F4F1EA;
+  --surface: #E8E3D7;
+  --ink: #1A1A1A;
+  --muted: #625E55;
+  --accent: #2340D9;
+  --accent2: #D94F23;
+}

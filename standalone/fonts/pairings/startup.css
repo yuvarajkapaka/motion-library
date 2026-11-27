@@ -1,0 +1,7 @@
+/* Bold product: Unbounded with Onest. Startups, launches, landing pages. */
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&family=Onest:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-text: "Onest", system-ui, sans-serif;
+}

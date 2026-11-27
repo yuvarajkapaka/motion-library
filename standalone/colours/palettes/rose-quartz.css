@@ -1,0 +1,10 @@
+/* Rose Quartz (light): Blush, wine and dusty blue. Soft, fashion.
+   Text 13.5:1, muted 5.2:1, accent 4.1:1 on the background. */
+:root {
+  --bg: #FBF1F1;
+  --surface: #F2DEDE;
+  --ink: #3A1F24;
+  --muted: #7E5D64;
+  --accent: #C24F66;
+  --accent2: #5D7FA0;
+}

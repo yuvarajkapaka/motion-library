@@ -157,38 +157,53 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !full.hidden) close
 /* ---------- Effects ---------- */
 textRise(document.querySelector(".fx-rise-now"), { by: "words", trigger: "now", stagger: 70, delay: 150 });
 const demo = name => document.querySelector(`[data-fx="${name}"] [data-demo]`);
-const handles = {
-  textRise: textRise(demo("textRise"), { by: "chars" }),
-  textRiseLines: textRise(demo("textRiseLines"), { by: "lines" }),
-  textScramble: textScramble(demo("textScramble")),
-  splitFlap: splitFlap(demo("splitFlap")),
-  revealCurtain: reveal(demo("revealCurtain"), { mode: "curtain" }),
-  revealMask: reveal(demo("revealMask"), { mode: "mask" }),
-  counter: counter(demo("counter")),
-  glitch: glitch(demo("glitch"), { trigger: "hover" }),
+const handles = {};
+/* One entry per effect card (its data-fx name). Keep each entry on one line:
+   tools/build-standalone.mjs reads them to make the single-file pages. */
+const FX = {
+  textRise: () => { handles.textRise = textRise(demo("textRise"), { by: "chars" }); },
+  textRiseLines: () => { handles.textRiseLines = textRise(demo("textRiseLines"), { by: "lines" }); },
+  textScramble: () => { handles.textScramble = textScramble(demo("textScramble")); },
+  splitFlap: () => { handles.splitFlap = splitFlap(demo("splitFlap")); },
+  marquee: () => { marquee(demo("marquee"), { speed: 70 }); },
+  magnetic: () => { magnetic(demo("magnetic")); },
+  cursor: () => { cursor({ color: "#EE4B2B" }); },
+  revealCurtain: () => { handles.revealCurtain = reveal(demo("revealCurtain"), { mode: "curtain" }); },
+  revealMask: () => { handles.revealMask = reveal(demo("revealMask"), { mode: "mask" }); },
+  wordLight: () => { wordLight(demo("wordLight")); },
+  counter: () => { handles.counter = counter(demo("counter")); },
+  glitch: () => { handles.glitch = glitch(demo("glitch"), { trigger: "hover" }); },
+  tilt: () => { tilt(demo("tilt"), { max: 12 }); },
+  parallax: () => { parallax(demo("parallax"), { pointer: 40 }); },
+  imageTrail: () => { imageTrail(demo("imageTrail"), { images: ["assets/sample.webp", "assets/campus-board.webp", "assets/dub-review.webp", "assets/finova.webp", "assets/dukaan-studio.webp"], size: 240 }); },
+  typewriter: () => { typewriter(demo("typewriter"), { phrases: ["build apps.", "ship AI tools.", "design with motion.", "love good type."] }); },
+  stagger: () => { handles.stagger = stagger(demo("stagger")); },
+  highlight: () => { highlight(document.querySelectorAll('[data-fx="highlight"] mark')); },
+  scrollProgress: () => { scrollProgress({ color: "#EE4B2B" }); },
+  spotlight: () => { spotlight(demo("spotlight"), { color: "#EE4B2B" }); },
+  ripple: () => { ripple(demo("ripple"), { color: "rgba(255,255,255,.55)" }); },
+  stackCards: () => { stackCards(demo("stackCards"), { top: 90 }); },
+  svgDraw: () => { handles.svgDraw = svgDraw(demo("svgDraw")); },
+  textWave: () => { textWave(demo("textWave")); },
+  odometer: () => { const odo = odometer(demo("odometer"), { value: 2026 }); handles.odometer = { play: () => odo.set(Math.floor(1000 + Math.random() * 98000)) }; },
+  buttonFill: () => { buttonFill(demo("buttonFill"), { fill: "#EE4B2B", text: "#0E0E0E" }); },
+  skewScroll: () => { skewScroll(document.querySelectorAll('[data-fx="skewScroll"] img'), { max: 7 }); },
+  horizontalScroll: () => { horizontalScroll(demo("horizontalScroll"), { track: ".hs-track" }); },
+  textPath: () => { textPath(demo("textPath"), { mode: "scroll", from: 4, to: -48 }); },
+  pixelReveal: () => { const a = pixelReveal(demo("pixelReveal"), { mode: "depixel" }), b = pixelReveal(document.querySelector('[data-fx="pixelReveal"] [data-demo2]'), { mode: "blocks", block: 34 }); handles.pixelReveal = { play: () => { a.play(); b.play(); } }; },
+  variableProximity: () => { variableProximity(demo("variableProximity"), { from: { wght: 300, wdth: 100 }, to: { wght: 900, wdth: 62 }, radius: 220 }); },
+  blurIn: () => { handles.blurIn = blurIn(demo("blurIn")); },
+  flipGrid: () => { const flip = flipGrid(demo("flipGrid")); const bar = [...document.querySelectorAll(".flip-bar button")]; bar.forEach(b => b.addEventListener("click", () => { if (b.dataset.f === "shuffle") return flip.shuffle(); bar.forEach(x => x.classList.toggle("on", x === b)); flip.filter(el => b.dataset.f === "all" || el.dataset.tag === b.dataset.f); })); },
+  dragGallery: () => { dragGallery(demo("dragGallery"), { track: ".drag-track" }); },
+  tabIndicator: () => { tabIndicator(demo("tabIndicator"), { color: "#EE4B2B" }); demo("tabIndicator").addEventListener("click", e => e.preventDefault()); },
+  accordion: () => { accordion(demo("accordion"), { single: true }); },
 };
-marquee(demo("marquee"), { speed: 70 });
-magnetic(demo("magnetic"));
-wordLight(demo("wordLight"));
-cursor({ color: "#EE4B2B" });
-tilt(demo("tilt"), { max: 12 });
-parallax(demo("parallax"), { pointer: 40 });
-imageTrail(demo("imageTrail"), { images: ["assets/sample.webp", "assets/campus-board.webp", "assets/dub-review.webp", "assets/finova.webp", "assets/dukaan-studio.webp"], size: 240 });
-typewriter(demo("typewriter"), { phrases: ["build apps.", "ship AI tools.", "design with motion.", "love good type."] });
-handles.stagger = stagger(demo("stagger"));
-highlight(document.querySelectorAll('[data-fx="highlight"] mark'));
-scrollProgress({ color: "#EE4B2B" });
-spotlight(demo("spotlight"), { color: "#EE4B2B" });
-ripple(demo("ripple"), { color: "rgba(255,255,255,.55)" });
-stackCards(demo("stackCards"), { top: 90 });
-handles.svgDraw = svgDraw(demo("svgDraw"));
-textWave(demo("textWave"));
-const odo = odometer(demo("odometer"), { value: 2026 });
-handles.odometer = { play: () => odo.set(Math.floor(1000 + Math.random() * 98000)) };
-buttonFill(demo("buttonFill"), { fill: "#EE4B2B", text: "#0E0E0E" });
-skewScroll(document.querySelectorAll('[data-fx="skewScroll"] img'), { max: 7 });
-horizontalScroll(demo("horizontalScroll"), { track: ".hs-track" });
+Object.values(FX).forEach(setup => setup());
+document.querySelectorAll(".fx").forEach(card => {
+  card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
+});
 
+/* @block loaders */
 /* Loaders and transitions, played on demand */
 document.querySelectorAll("[data-loader]").forEach(b => b.addEventListener("click", () =>
   preloader({ style: b.dataset.loader, label: "Yuvaraj Kapaka", once: false, minTime: 1600 })));
@@ -199,30 +214,10 @@ document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", 
   await new Promise(r => setTimeout(r, 350));          // stands in for the next page loading
   await t.uncover();
 }));
-document.querySelectorAll(".fx").forEach(card => {
-  card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
-});
-
-/* ---------- Batch four effects ---------- */
-textPath(demo("textPath"), { mode: "scroll", from: 4, to: -48 });
-const pixA = pixelReveal(demo("pixelReveal"), { mode: "depixel" });
-const pixB = pixelReveal(document.querySelector('[data-fx="pixelReveal"] [data-demo2]'), { mode: "blocks", block: 34 });
-handles.pixelReveal = { play: () => { pixA.play(); pixB.play(); } };
-variableProximity(demo("variableProximity"), { from: { wght: 300, wdth: 100 }, to: { wght: 900, wdth: 62 }, radius: 220 });
-handles.blurIn = blurIn(demo("blurIn"));
-const flip = flipGrid(demo("flipGrid"));
-document.querySelectorAll(".flip-bar button").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.f === "shuffle") return flip.shuffle();
-  document.querySelectorAll(".flip-bar button").forEach(x => x.classList.toggle("on", x === b));
-  flip.filter(el => b.dataset.f === "all" || el.dataset.tag === b.dataset.f);
-}));
-dragGallery(demo("dragGallery"), { track: ".drag-track" });
-tabIndicator(demo("tabIndicator"), { color: "#EE4B2B" });
-demo("tabIndicator").addEventListener("click", e => e.preventDefault());
-accordion(demo("accordion"), { single: true });
-// Replay buttons are wired by the generic .fx loop above; handles resolve at click time.
+/* @end */
 
 /* ---------- Copy helper ---------- */
+/* @block copy */
 const toast = document.createElement("div");
 toast.className = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
 let toastT = 0;
@@ -232,8 +227,10 @@ async function copy(text, msg = "Copied") {
   toast.textContent = msg; toast.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("on"), 1400);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (b) copy(b.dataset.copy, `Copied ${b.dataset.copy.length > 9 ? "CSS" : b.dataset.copy}`); });
+/* @end */
 
 /* ---------- Colour palettes ---------- */
+/* @block colours */
 const onColor = hex => (contrast(hex, "#FFFFFF") >= contrast(hex, "#0E0E0E") ? "#FFFFFF" : "#0E0E0E");
 const sw = (hex, label = "") => `<button type="button" class="sw" style="--c:${hex};--on:${onColor(hex)}" data-copy="${hex}" title="Copy ${hex}"><i></i><span>${label ? `<b>${label}</b>` : ""}${hex}</span></button>`;
 const vars = c => Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(";") + `;--on-accent:${onColor(c.accent)}`;
@@ -273,8 +270,10 @@ genHex.addEventListener("change", () => { const v = genHex.value.trim().replace(
 modelBar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gen.model = b.dataset.model; modelBar.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderGen(); });
 document.getElementById("genMode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gen.mode = b.dataset.mode; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderGen(); });
 renderGen();
+/* @end */
 
 /* ---------- Fonts ---------- */
+/* @block fonts */
 const DEFAULT_SAMPLE = { head: "Make the page feel alive", body: "Good type does most of the work before any motion starts. The quick brown fox jumps over the lazy dog, 0123456789." };
 const headStyle = d => `font-family:${d.stack};font-weight:${d.weight};${d.stretch ? `font-stretch:${d.stretch};` : ""}${d.upper ? "text-transform:uppercase;" : ""}${d.italic ? "font-style:italic;" : ""}`;
 document.getElementById("fontGrid").innerHTML = PAIRINGS.map(p => { const s = p.sample || DEFAULT_SAMPLE; return `
@@ -302,3 +301,4 @@ function renderScale() {
 }
 [tsPair, tsR0, tsR1, tsBase].forEach(x => x.addEventListener("change", renderScale));
 renderScale();
+/* @end */

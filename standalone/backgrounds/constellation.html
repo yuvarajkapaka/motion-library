@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constellation · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Constellation</h1>
+  <p>Drifting points joined by fine lines; nearby points reach out to your cursor.</p>
+  <code>constellation(el, { line: &quot;#EE4B2B&quot;, count: 90 })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __backgrounds_constellation = (() => {
+/* Constellation — slow-drifting points joined by fine lines when they come
+   close. The cursor is a star too: nearby points reach out to it.
+
+   constellation(el, { dot: "#FFFFFF", line: "#EE4B2B", bg: "#0E0E0E", count: 90 })   */
+function constellation(el, { dot = "#F2F0EB", line = "#EE4B2B", bg = "#0E0E0E", count = 130, link = 140, speed = 1 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  el.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, pts = [];
+  const mouse = { x: 0, y: 0, on: false };
+  const rgb = hex => { const n = parseInt(hex.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+  const lineRGB = rgb(line);
+
+  const resize = () => {
+    W = canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); H = canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
+    const n = Math.round(count * Math.max(.55, Math.min(1.6, (el.clientWidth * el.clientHeight) / (1200 * 700))));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr, r: (Math.random() * 1.2 + .6) * dpr }));
+    draw();
+  };
+  const draw = () => {
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const L = link * dpr, L2 = L * L;
+    ctx.lineWidth = dpr * .8;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < L2) { ctx.strokeStyle = `rgba(${lineRGB},${(1 - d2 / L2) * .75})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      if (mouse.on) {
+        const dx = a.x - mouse.x, dy = a.y - mouse.y, d2 = dx * dx + dy * dy, M = L * 1.5;
+        if (d2 < M * M) { ctx.strokeStyle = `rgba(${lineRGB},${(1 - Math.sqrt(d2) / M) * .9})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+      }
+    }
+    ctx.fillStyle = dot;
+    for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+  };
+  const step = () => {
+    for (const p of pts) {
+      p.x += p.vx * speed; p.y += p.vy * speed;
+      if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+      if (mouse.on) { const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy); if (d < 200 * dpr && d > 1) { p.x += dx / d * .25 * dpr; p.y += dy / d * .25 * dpr; } }   // gentle pull
+    }
+    draw();
+  };
+
+  let running = false, raf = 0, visible = true;
+  const frame = () => { raf = requestAnimationFrame(frame); step(); };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const onMove = e => { const b = el.getBoundingClientRect(); mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true; };
+  const onLeave = () => { mouse.on = false; };
+  if (!reduced) { el.addEventListener("pointermove", onMove); el.addEventListener("pointerleave", onLeave); }
+  const ro = new ResizeObserver(resize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  resize(); start();
+  return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+    el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerleave", onLeave); canvas.remove(); } };
+}
+return { constellation };
+})();
+
+const { constellation } = __backgrounds_constellation;
+
+const stage = document.getElementById("stage");
+(el => constellation(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>

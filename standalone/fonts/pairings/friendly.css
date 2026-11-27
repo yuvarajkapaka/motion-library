@@ -1,0 +1,7 @@
+/* Friendly: Young Serif with Figtree. Education, kids, community, health. */
+@import url("https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Young Serif", Georgia, serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+}

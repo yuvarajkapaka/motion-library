@@ -1,0 +1,10 @@
+/* Cherry Cola (dark): Dark brown-black, cherry red and caramel.
+   Text 16.7:1, muted 7.3:1, accent 5.1:1 on the background. */
+:root {
+  --bg: #1A0B0B;
+  --surface: #2A1515;
+  --ink: #F8EDE7;
+  --muted: #B39A93;
+  --accent: #F0443B;
+  --accent2: #F2C14E;
+}

@@ -1,0 +1,10 @@
+/* Graphite (dark): Neutral dark UI with a clear blue. Safe for apps.
+   Text 15.6:1, muted 6.2:1, accent 5.9:1 on the background. */
+:root {
+  --bg: #1C1C1E;
+  --surface: #2C2C2E;
+  --ink: #F5F5F7;
+  --muted: #9C9CA1;
+  --accent: #3D9BFF;
+  --accent2: #34D399;
+}
