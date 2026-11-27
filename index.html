@@ -19,7 +19,7 @@
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Thirty-six live backgrounds, forty-four animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Thirty-six live backgrounds, fifty-six animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -298,6 +298,67 @@
       <article class="fx fx-wide" data-fx="scrollZoom">
         <div class="fx-stage fx-zoom"><section class="demo-zoom" data-demo><div class="zoom-frame"><img src="assets/art-event-horizon.webp" alt="A black hole with a glowing disk"></div><h2 data-zoom-title>Keep scrolling</h2></section></div>
         <div class="fx-info"><h3>Scroll Zoom</h3><p>A cinematic hero: the section pins and a small framed picture grows to fill the screen as you scroll, while the image inside settles from a slight zoom and the heading fades away.</p><code>scrollZoom(section, { start: .32 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="morphText" id="more-effects">
+        <div class="fx-stage"><p class="demo-big demo-morph-line">We <span class="demo-morph" data-demo data-words="design,build,ship,animate">design</span></p></div>
+        <div class="fx-info"><h3>Morph Text</h3><p>Words melt into one another: the old one blurs away while the new one condenses out of it, like two drops of liquid merging.</p><code>morphText(el, { words: ["design", "build", "ship"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="shineText">
+        <div class="fx-stage"><p class="demo-big demo-shine" data-demo>Polished</p></div>
+        <div class="fx-info"><h3>Shine Text</h3><p>A band of light sweeps across the letters like a reflection sliding over metal. Loops every few seconds or plays on hover.</p><code>shineText(el, { every: 3200 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="rollLink">
+        <div class="fx-stage"><nav class="demo-roll" data-demo><a href="#effects">Work</a><a href="#effects">About</a><a href="#effects">Journal</a><a href="#effects">Contact</a></nav></div>
+        <div class="fx-info"><h3>Roll Link</h3><p>Each letter of a link rolls up and a fresh copy rolls in from below, one after another. The premium nav hover.</p><code>rollLink(links, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="infiniteCanvas">
+        <div class="fx-stage fx-canvas" data-demo></div>
+        <div class="fx-info"><h3>Infinite Canvas</h3><p>An endless mood board you can drag in any direction. It glides after you let go, drifts on its own when left alone, and pulls back slightly while you drag.</p><code>infiniteCanvas(el, { images: [...], size: 200 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="elasticLine">
+        <div class="fx-stage"><div class="demo-strings" data-demo><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+        <div class="fx-info"><h3>Elastic Line</h3><p>Lines like guitar strings: sweep the cursor across and they catch and bend with you, then twang back and wobble to rest.</p><code>elasticLine(el, { height: 80 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="cursorTrail">
+        <div class="fx-stage fx-trail" data-demo><p class="demo-note">Draw with your cursor</p></div>
+        <div class="fx-info"><h3>Cursor Trail</h3><p>A glowing ribbon follows the cursor, tapering and fading behind it, and shrinks back into the pointer when you stop.</p><code>cursorTrail(area, { colors: ["#EE4B2B", "#FFD27A"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="tileReveal">
+        <div class="fx-stage fx-tiles"><div class="demo-tiles"><img src="assets/art-fluted-glass.webp" alt="Fluted glass artwork" data-demo></div></div>
+        <div class="fx-info"><h3>Tile Reveal</h3><p>The image assembles from a grid of tiles that flip in one diagonal after another, then becomes the crisp picture.</p><code>tileReveal(img, { cols: 8, rows: 5 })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="imageSlider">
+        <div class="fx-stage fx-slider"><div class="demo-slider" data-demo><figure><img src="assets/art-ocean-sunset.webp" alt=""><figcaption><b>01</b>Ocean Sunset</figcaption></figure><figure><img src="assets/art-event-horizon.webp" alt=""><figcaption><b>02</b>Event Horizon</figcaption></figure><figure><img src="assets/art-fluted-glass.webp" alt=""><figcaption><b>03</b>Fluted Glass</figcaption></figure><figure><img src="assets/art-glass-blobs.webp" alt=""><figcaption><b>04</b>Glass Blobs</figcaption></figure><figure><img src="assets/art-nebula.webp" alt=""><figcaption><b>05</b>Nebula</figcaption></figure></div>
+          <div class="slider-ui"><button type="button" data-s="prev" aria-label="Previous slide">Prev</button><div class="seg"><button type="button" data-s="wipe" class="on">Wipe</button><button type="button" data-s="circle">Circle</button><button type="button" data-s="split">Split</button></div><button type="button" data-s="next" aria-label="Next slide">Next</button></div></div>
+        <div class="fx-info"><h3>Image Slider</h3><p>A full-bleed slideshow whose slides arrive through a shape: a wipe, a growing circle or a split. The new image settles from a slight zoom; it autoplays with a progress line, pauses on hover, and takes arrow keys and swipes.</p><code>imageSlider(el, { style: "wipe" | "circle" | "split" })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="compareSlider">
+        <div class="fx-stage fx-compare"><div class="demo-compare" data-demo><img class="demo-bw" src="assets/art-nebula.webp" alt="Before: the nebula in black and white"><img data-after src="assets/art-nebula.webp" alt="After: the nebula in colour"><span class="tag tag-l">Before</span><span class="tag tag-r">After</span></div></div>
+        <div class="fx-info"><h3>Compare Slider</h3><p>Before and after, split by a handle you drag, click or move with the arrow keys. For redesigns, photo edits and retouching.</p><code>compareSlider(el, { start: 50 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="flipCard">
+        <div class="fx-stage"><div class="demo-flips" data-demo><div class="flip"><div class="flip-f" style="--c:#EE4B2B"><b>Design</b><span>Hover to turn me over</span></div><div class="flip-b"><b>Design</b><p>Layouts, type and colour that make the content easy to read.</p></div></div><div class="flip"><div class="flip-f" style="--c:#7A5CFF"><b>Build</b><span>Hover to turn me over</span></div><div class="flip-b"><b>Build</b><p>Fast, accessible front ends in plain JavaScript or React.</p></div></div><div class="flip"><div class="flip-f" style="--c:#35D6F0"><b>Animate</b><span>Hover to turn me over</span></div><div class="flip-b"><b>Animate</b><p>Motion that explains: arrivals, transitions and feedback.</p></div></div></div></div>
+        <div class="fx-info"><h3>Flip Card</h3><p>Cards turn over in 3D to show their back, landing with a small overshoot. Hover on desktop; tap, click or press Enter anywhere.</p><code>flipCard(cards, { trigger: "hover" })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="borderBeam">
+        <div class="fx-stage"><div class="demo-beams" data-demo><div class="beam-card"><small>Starter</small><b>Free</b><span>For trying things out</span></div><div class="beam-card"><small>Pro</small><b>$12</b><span>For one busy person</span></div><div class="beam-card"><small>Studio</small><b>$40</b><span>For a whole team</span></div></div></div>
+        <div class="fx-info"><h3>Border Beam</h3><p>A streak of light travels around each card's border with a soft glow, every card out of step with the others. Good for pricing tiers and featured items.</p><code>borderBeam(cards, { duration: 5 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="columnParallax">
+        <div class="fx-stage fx-columns"><div class="demo-columns" data-demo><div><img src="assets/art-ocean-sunset.webp" alt=""><img src="assets/finova.webp" alt=""><img src="assets/art-nebula.webp" alt=""></div><div><img src="assets/art-event-horizon.webp" alt=""><img src="assets/dub-review.webp" alt=""><img src="assets/art-fluted-glass.webp" alt=""></div><div><img src="assets/art-glass-blobs.webp" alt=""><img src="assets/dukaan-studio.webp" alt=""><img src="assets/art-light-beams.webp" alt=""></div><div><img src="assets/art-neon-waves.webp" alt=""><img src="assets/campus-board.webp" alt=""><img src="assets/art-ocean-sunset.webp" alt=""></div></div></div>
+        <div class="fx-info"><h3>Column Parallax</h3><p>Columns of images slide at different speeds and in opposite directions as you scroll, like posters on moving rails.</p><code>columnParallax(el, { distance: 160 })</code></div>
       </article>
     </div>
   </section>

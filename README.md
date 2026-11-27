@@ -19,7 +19,7 @@ Every piece also exists as its own HTML file, sorted into folders. Open `standal
 standalone/
   index.html                  list of everything
   backgrounds/*.html          36 full-screen backgrounds (press H to hide the info panel)
-  effects/*.html              46 effects, one demo per file
+  effects/*.html              58 effect demos, one per file
   loaders/                    preloaders and page transitions
   colours/palette-tools.html  generator and curated palettes
   colours/palettes/*.css      one CSS file per palette
@@ -120,6 +120,18 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `expand-panels.js` | Tall panels; the hovered one widens and shows its caption | `expandPanels(row, { grow })` |
 | `dock.js` | macOS-style dock magnification with a label | `dock(bar, { max, range })` |
 | `scroll-zoom.js` | Pinned hero: a framed picture grows to full screen as you scroll | `scrollZoom(section, { start, length })` |
+| `morph-text.js` | Words melt into each other with a liquid threshold blend | `morphText(el, { words, hold, morph })` |
+| `shine-text.js` | A band of light sweeps across text, looping or on hover | `shineText(el, { shine, every, trigger })` |
+| `roll-link.js` | Link letters roll up and a copy rolls in, staggered | `rollLink(links, { color, stagger })` |
+| `elastic-line.js` | A line that bends with the cursor and twangs back like a string | `elasticLine(el, { height, width })` |
+| `cursor-trail.js` | A glowing, tapering ribbon follows the cursor (canvas 2D) | `cursorTrail(area, { colors, width, life })` |
+| `infinite-canvas.js` | An endless image wall you drag in any direction, with inertia and drift | `infiniteCanvas(el, { images, size, drift })` |
+| `image-slider.js` | Slideshow with wipe, circle or split transitions, autoplay and swipe | `imageSlider(el, { style, interval })` |
+| `compare-slider.js` | Before and after with a draggable, keyboard-accessible handle | `compareSlider(el, { start })` with a `[data-after]` image |
+| `flip-card.js` | Cards turn over in 3D on hover, tap or Enter | `flipCard(cards, { trigger, axis })` |
+| `border-beam.js` | A streak of light travels around card borders | `borderBeam(cards, { colors, duration, width })` |
+| `column-parallax.js` | Image columns slide at different speeds on scroll | `columnParallax(el, { speeds, distance })` |
+| `tile-reveal.js` | An image assembles from flipping tiles on view | `tileReveal(img, { cols, rows, mode })` |
 
 ## Loaders and page transitions (`src/loaders/`)
 

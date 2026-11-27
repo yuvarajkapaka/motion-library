@@ -83,6 +83,18 @@ import { hoverPreview } from "./src/effects/hover-preview.js";
 import { expandPanels } from "./src/effects/expand-panels.js";
 import { dock } from "./src/effects/dock.js";
 import { scrollZoom } from "./src/effects/scroll-zoom.js";
+import { morphText } from "./src/effects/morph-text.js";
+import { shineText } from "./src/effects/shine-text.js";
+import { rollLink } from "./src/effects/roll-link.js";
+import { elasticLine } from "./src/effects/elastic-line.js";
+import { cursorTrail } from "./src/effects/cursor-trail.js";
+import { infiniteCanvas } from "./src/effects/infinite-canvas.js";
+import { imageSlider } from "./src/effects/image-slider.js";
+import { compareSlider } from "./src/effects/compare-slider.js";
+import { flipCard } from "./src/effects/flip-card.js";
+import { borderBeam } from "./src/effects/border-beam.js";
+import { columnParallax } from "./src/effects/column-parallax.js";
+import { tileReveal } from "./src/effects/tile-reveal.js";
 import { PALETTES } from "./src/palettes/palettes.js";
 import { MODELS, harmony, scale, rolePalette, contrast, grade, toCSS } from "./src/palettes/color.js";
 import { PAIRINGS, pairingCSS } from "./src/fonts/pairings.js";
@@ -217,6 +229,18 @@ const FX = {
   expandPanels: () => { expandPanels(demo("expandPanels"), { grow: 4.5 }); },
   dock: () => { dock(demo("dock"), { max: 1.8 }); demo("dock").addEventListener("click", e => e.preventDefault()); },
   scrollZoom: () => { scrollZoom(demo("scrollZoom"), { start: .34 }); },
+  morphText: () => { morphText(demo("morphText")); },
+  shineText: () => { shineText(demo("shineText"), { every: 2600 }); },
+  rollLink: () => { const nav = demo("rollLink"); rollLink(nav.querySelectorAll("a"), { color: "#EE4B2B" }); nav.addEventListener("click", e => e.preventDefault()); },
+  infiniteCanvas: () => { infiniteCanvas(demo("infiniteCanvas"), { images: ["assets/art-ocean-sunset.webp", "assets/art-event-horizon.webp", "assets/art-fluted-glass.webp", "assets/art-glass-blobs.webp", "assets/art-nebula.webp", "assets/art-light-beams.webp", "assets/art-neon-waves.webp", "assets/finova.webp", "assets/dub-review.webp", "assets/dukaan-studio.webp", "assets/campus-board.webp"], size: 200 }); },
+  elasticLine: () => { demo("elasticLine").querySelectorAll(":scope > div").forEach(d => elasticLine(d, { height: 50 })); },
+  cursorTrail: () => { cursorTrail(demo("cursorTrail")); },
+  tileReveal: () => { handles.tileReveal = tileReveal(demo("tileReveal"), { cols: 8, rows: 5 }); },
+  imageSlider: () => { const s = imageSlider(demo("imageSlider")); const ui = document.querySelector('[data-fx="imageSlider"] .slider-ui'); ui.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.s; if (k === "prev") return s.prev(); if (k === "next") return s.next(); s.setStyle(k); ui.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); s.next(); }); },
+  compareSlider: () => { compareSlider(demo("compareSlider"), { start: 45 }); },
+  flipCard: () => { flipCard(demo("flipCard").querySelectorAll(".flip")); },
+  borderBeam: () => { borderBeam(demo("borderBeam").querySelectorAll(".beam-card")); },
+  columnParallax: () => { columnParallax(demo("columnParallax"), { distance: 160 }); },
 };
 Object.values(FX).forEach(setup => setup());
 document.querySelectorAll(".fx").forEach(card => {
