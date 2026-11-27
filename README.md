@@ -19,7 +19,7 @@ Every piece also exists as its own HTML file, sorted into folders. Open `standal
 standalone/
   index.html                  list of everything
   backgrounds/*.html          36 full-screen backgrounds (press H to hide the info panel)
-  effects/*.html              36 effects, one demo per file
+  effects/*.html              46 effects, one demo per file
   loaders/                    preloaders and page transitions
   colours/palette-tools.html  generator and curated palettes
   colours/palettes/*.css      one CSS file per palette
@@ -110,6 +110,16 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `drag-gallery.js` | A row you can grab and fling, with inertia and soft ends | `dragGallery(el, { track, friction, lean })` |
 | `tab-indicator.js` | A pill that slides behind the hovered tab and settles on the active one | `tabIndicator(nav, { color, follow: "hover" \| "active" })` |
 | `accordion.js` | Native `<details>` that open and close smoothly | `accordion(list, { single: true })` |
+| `liquid-image.js` | Hovered images turn to liquid: ripples, motion smear and an RGB fringe (WebGL) | `liquidImage(img, { strength, radius, rgb })` |
+| `scatter-text.js` | Letters scatter from the cursor and spring back | `scatterText(el, { radius, force, spin })` |
+| `carousel-3d.js` | Cards on a 3D ring; turns by itself, drag to spin with inertia | `carousel3d(el, { speed, tilt })` |
+| `card-swipe.js` | A deck you flick through; swiped cards fly off and go to the back | `cardSwipe(stack, { threshold }).next("left" \| "right")` |
+| `reveal-lens.js` | A circle follows the cursor and reveals a hidden layer | `revealLens(area, { size })` with a `[data-lens]` child |
+| `burst.js` | Confetti from the click point | `burst(buttons, { colors, count })` or `burst().fire(x, y)` |
+| `hover-preview.js` | Work list: hovered names show a floating picture that follows the cursor | `hoverPreview(list)` with `data-preview` on rows |
+| `expand-panels.js` | Tall panels; the hovered one widens and shows its caption | `expandPanels(row, { grow })` |
+| `dock.js` | macOS-style dock magnification with a label | `dock(bar, { max, range })` |
+| `scroll-zoom.js` | Pinned hero: a framed picture grows to full screen as you scroll | `scrollZoom(section, { start, length })` |
 
 ## Loaders and page transitions (`src/loaders/`)
 

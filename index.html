@@ -19,7 +19,7 @@
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Thirty-six live backgrounds, thirty-four animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Thirty-six live backgrounds, forty-four animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -247,6 +247,57 @@
           <details><summary>Do I need a build step?</summary><div><p>No. They are plain ES modules; any web server will do.</p></div></details>
         </div></div>
         <div class="fx-info"><h3>Accordion</h3><p>Native <code>&lt;details&gt;</code> panels that open and close smoothly instead of snapping, keeping the built-in keyboard and screen-reader behaviour.</p><code>accordion(list, { single: true })</code></div>
+      </article>
+
+      <article class="fx" data-fx="liquidImage" id="new-effects">
+        <div class="fx-stage fx-liquid"><div class="demo-liquid"><img src="assets/art-ocean-sunset.webp" alt="A sunset over the sea" data-demo></div></div>
+        <div class="fx-info"><h3>Liquid Image</h3><p>Hover the image and it turns to liquid: ripples around the cursor, smears the way you move, and splits into a faint RGB fringe before settling.</p><code>liquidImage(img, { strength: 1, rgb: 1 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="scatterText">
+        <div class="fx-stage" data-scatter-area><p class="demo-big demo-scatter" data-demo>Scatter me</p></div>
+        <div class="fx-info"><h3>Scatter Text</h3><p>Letters scatter away from the cursor like startled birds, tumbling a little, then spring back into the word.</p><code>scatterText(el, { radius: 130, force: 70 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="carousel3d">
+        <div class="fx-stage fx-carousel"><div class="demo-carousel" data-demo><figure><img src="assets/art-ocean-sunset.webp" alt=""><figcaption>Ocean Sunset</figcaption></figure><figure><img src="assets/art-event-horizon.webp" alt=""><figcaption>Event Horizon</figcaption></figure><figure><img src="assets/art-fluted-glass.webp" alt=""><figcaption>Fluted Glass</figcaption></figure><figure><img src="assets/art-glass-blobs.webp" alt=""><figcaption>Glass Blobs</figcaption></figure><figure><img src="assets/art-nebula.webp" alt=""><figcaption>Nebula</figcaption></figure><figure><img src="assets/art-light-beams.webp" alt=""><figcaption>Light Beams</figcaption></figure><figure><img src="assets/art-neon-waves.webp" alt=""><figcaption>Neon Waves</figcaption></figure><figure><img src="assets/finova.webp" alt=""><figcaption>FINOVA</figcaption></figure></div></div>
+        <div class="fx-info"><h3>3D Carousel</h3><p>Cards on a ring in 3D space. It turns slowly by itself; drag or swipe to spin it and it glides to a stop. Cards facing away dim into the dark.</p><code>carousel3d(el, { speed: 10, tilt: -6 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="cardSwipe">
+        <div class="fx-stage fx-deck"><div class="demo-deck" data-demo aria-label="Card deck: drag the top card, or use the arrow keys"><article style="--c:#EE4B2B"><b>Liquid</b><span>Hover images and they melt.</span><small>1 / 5</small></article><article style="--c:#F2F0EB"><b>Swipe</b><span>Flick a card to send it back.</span><small>2 / 5</small></article><article style="--c:#7A5CFF"><b>Spin</b><span>Drag the ring of cards.</span><small>3 / 5</small></article><article style="--c:#35D6F0"><b>Burst</b><span>Celebrate the small wins.</span><small>4 / 5</small></article><article style="--c:#F7C948"><b>Lens</b><span>Peek at what's underneath.</span><small>5 / 5</small></article></div>
+          <div class="deck-btns"><button type="button" data-dir="left">Skip</button><button type="button" data-dir="right">Keep</button></div></div>
+        <div class="fx-info"><h3>Card Swipe</h3><p>A deck you flick through. Drag the top card past the line and it flies off with a spin and slides to the back; otherwise it springs home. Arrow keys work too.</p><code>cardSwipe(stack, { threshold: 110 }).next("right")</code></div>
+      </article>
+
+      <article class="fx" data-fx="revealLens">
+        <div class="fx-stage fx-lens"><div class="demo-lens" data-demo><p>I design<br>interfaces.</p><div data-lens><p>I also write<br>the code.</p></div></div></div>
+        <div class="fx-info"><h3>Reveal Lens</h3><p>A circle follows the cursor and shows a hidden layer underneath: other words, a colour photo over a grey one, a sketch under a render.</p><code>revealLens(area, { size: 170 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="burst">
+        <div class="fx-stage"><button class="demo-btn demo-burst" type="button" data-demo>Send it</button></div>
+        <div class="fx-info"><h3>Burst</h3><p>A click sets off confetti from the exact spot: pieces fly out, tumble, catch the light and fall away. For sent, copied, liked and other small wins.</p><code>burst(button, { count: 34 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="hoverPreview">
+        <div class="fx-stage fx-preview"><ul class="demo-preview" data-demo><li data-preview="assets/finova.webp"><span>FINOVA</span><em>Finance learning app</em><b>2026</b></li><li data-preview="assets/dub-review.webp"><span>Telugu Dub Studio</span><em>AI dubbing pipeline</em><b>2026</b></li><li data-preview="assets/campus-board.webp"><span>Campus Board</span><em>Student notice board</em><b>2025</b></li><li data-preview="assets/dukaan-studio.webp"><span>DukaanShoot</span><em>AI product photos</em><b>2025</b></li><li data-preview="assets/art-event-horizon.webp"><span>Motion Library</span><em>Backgrounds and effects</em><b>2026</b></li></ul></div>
+        <div class="fx-info"><h3>Hover Preview</h3><p>The classic portfolio work list: hover a name and its picture floats after the cursor, leaning as it moves, and slides to the next picture when you change rows.</p><code>hoverPreview(list)</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="expandPanels">
+        <div class="fx-stage fx-panels"><div class="demo-panels" data-demo><figure><img src="assets/art-ocean-sunset.webp" alt=""><figcaption><b>01</b>Ocean Sunset</figcaption></figure><figure><img src="assets/art-event-horizon.webp" alt=""><figcaption><b>02</b>Event Horizon</figcaption></figure><figure><img src="assets/art-fluted-glass.webp" alt=""><figcaption><b>03</b>Fluted Glass</figcaption></figure><figure><img src="assets/art-glass-blobs.webp" alt=""><figcaption><b>04</b>Glass Blobs</figcaption></figure><figure><img src="assets/art-nebula.webp" alt=""><figcaption><b>05</b>Nebula</figcaption></figure></div></div>
+        <div class="fx-info"><h3>Expand Panels</h3><p>A row of tall panels; the one you hover, focus or tap widens smoothly while the others narrow, and its caption slides in.</p><code>expandPanels(row, { grow: 4.5 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="dock">
+        <div class="fx-stage fx-dockstage"><nav class="demo-dock" data-demo><a href="#effects" aria-label="Home" style="--g:linear-gradient(140deg,#EE4B2B,#FF9A62)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></a><a href="#effects" aria-label="Mail" style="--g:linear-gradient(140deg,#3D7EDB,#7C9CFF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></a><a href="#effects" aria-label="Music" style="--g:linear-gradient(140deg,#E05DAA,#F7C948)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></a><a href="#effects" aria-label="Photos" style="--g:linear-gradient(140deg,#1E9E94,#35D6F0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m3 17 5.5-5 4 3.5 3-2.5L21 17"/></svg></a><a href="#effects" aria-label="Notes" style="--g:linear-gradient(140deg,#F7C948,#FF9A62)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg></a><a href="#effects" aria-label="Maps" style="--g:linear-gradient(140deg,#2F6B3B,#8CCB5E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a><a href="#effects" aria-label="Code" style="--g:linear-gradient(140deg,#2A2A2A,#5A5A5A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></a><a href="#effects" aria-label="Settings" style="--g:linear-gradient(140deg,#7A5CFF,#B39CFF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></a></nav></div>
+        <div class="fx-info"><h3>Dock</h3><p>Icons swell as the cursor passes, like the macOS dock; neighbours grow a little and slide aside, and a label pops up over the one you're on.</p><code>dock(bar, { max: 1.8, range: 150 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="scrollZoom">
+        <div class="fx-stage fx-zoom"><section class="demo-zoom" data-demo><div class="zoom-frame"><img src="assets/art-event-horizon.webp" alt="A black hole with a glowing disk"></div><h2 data-zoom-title>Keep scrolling</h2></section></div>
+        <div class="fx-info"><h3>Scroll Zoom</h3><p>A cinematic hero: the section pins and a small framed picture grows to fill the screen as you scroll, while the image inside settles from a slight zoom and the heading fades away.</p><code>scrollZoom(section, { start: .32 })</code></div>
       </article>
     </div>
   </section>

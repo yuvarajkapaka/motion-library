@@ -73,6 +73,16 @@ import { dragGallery } from "./src/effects/drag-gallery.js";
 import { tabIndicator } from "./src/effects/tab-indicator.js";
 import { blurIn } from "./src/effects/blur-in.js";
 import { accordion } from "./src/effects/accordion.js";
+import { liquidImage } from "./src/effects/liquid-image.js";
+import { scatterText } from "./src/effects/scatter-text.js";
+import { carousel3d } from "./src/effects/carousel-3d.js";
+import { cardSwipe } from "./src/effects/card-swipe.js";
+import { revealLens } from "./src/effects/reveal-lens.js";
+import { burst } from "./src/effects/burst.js";
+import { hoverPreview } from "./src/effects/hover-preview.js";
+import { expandPanels } from "./src/effects/expand-panels.js";
+import { dock } from "./src/effects/dock.js";
+import { scrollZoom } from "./src/effects/scroll-zoom.js";
 import { PALETTES } from "./src/palettes/palettes.js";
 import { MODELS, harmony, scale, rolePalette, contrast, grade, toCSS } from "./src/palettes/color.js";
 import { PAIRINGS, pairingCSS } from "./src/fonts/pairings.js";
@@ -197,6 +207,16 @@ const FX = {
   dragGallery: () => { dragGallery(demo("dragGallery"), { track: ".drag-track" }); },
   tabIndicator: () => { tabIndicator(demo("tabIndicator"), { color: "#EE4B2B" }); demo("tabIndicator").addEventListener("click", e => e.preventDefault()); },
   accordion: () => { accordion(demo("accordion"), { single: true }); },
+  liquidImage: () => { liquidImage(demo("liquidImage"), { strength: 1 }); },
+  scatterText: () => { scatterText(demo("scatterText"), { radius: 140 }); },
+  carousel3d: () => { carousel3d(demo("carousel3d"), { speed: 9 }); },
+  cardSwipe: () => { const deck = cardSwipe(demo("cardSwipe")); document.querySelectorAll('[data-fx="cardSwipe"] [data-dir]').forEach(b => b.addEventListener("click", () => deck.next(b.dataset.dir))); },
+  revealLens: () => { revealLens(demo("revealLens"), { size: 150 }); },
+  burst: () => { burst(demo("burst")); },
+  hoverPreview: () => { hoverPreview(demo("hoverPreview"), { width: 360 }); },
+  expandPanels: () => { expandPanels(demo("expandPanels"), { grow: 4.5 }); },
+  dock: () => { dock(demo("dock"), { max: 1.8 }); demo("dock").addEventListener("click", e => e.preventDefault()); },
+  scrollZoom: () => { scrollZoom(demo("scrollZoom"), { start: .34 }); },
 };
 Object.values(FX).forEach(setup => setup());
 document.querySelectorAll(".fx").forEach(card => {
