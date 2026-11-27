@@ -5,10 +5,10 @@
    flutedGlass(el, { colors: ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], reeds: 18 })   */
 import { shaderCanvas } from "../core/shader-canvas.js";
 
-export function flutedGlass(el, { colors = ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], base = "#0E0E10", reeds = 18, refraction = .07, grain = .035, speed = 1 } = {}) {
+export function flutedGlass(el, { colors = ["#EE4B2B", "#FF9A62", "#7A5CFF", "#FFD2C4"], base = "#0E0E10", reeds = 18, refraction = .07, grain = .035, speed = 1, dpr = 1.5 } = {}) {
   const c = i => colors[i % colors.length];
   return shaderCanvas(el, {
-    speed, dpr: 1.5,
+    speed, dpr,
     uniforms: { uC0: c(0), uC1: c(1), uC2: c(2), uC3: c(3), uBase: base, uReeds: reeds, uRefr: refraction, uGrain: grain },
     frag: `
 uniform vec3 uC0, uC1, uC2, uC3, uBase; uniform float uReeds, uRefr, uGrain;

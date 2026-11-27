@@ -51,8 +51,8 @@ export function imageSlider(el, { slides = ":scope > figure", style = "wipe", in
   const pause = () => { paused = true; }, resume = () => { paused = false; };
   el.addEventListener("keydown", onKey); el.addEventListener("pointerdown", onDown); el.addEventListener("pointerup", onUp);
   el.addEventListener("pointerenter", pause); el.addEventListener("pointerleave", resume); el.addEventListener("focusin", pause); el.addEventListener("focusout", resume);
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(el);
-  if (!reduced()) raf = requestAnimationFrame(tick); else autoplay = false;
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); last = 0; if (visible && !reduced()) raf = requestAnimationFrame(tick); }); io.observe(el);
+  if (reduced()) autoplay = false;
   return { next: () => go(cur + 1, 1), prev: () => go(cur - 1, -1), go, setStyle: k => { kind = k; },
     destroy() { cancelAnimationFrame(raf); io.disconnect(); bar.remove(); el.removeEventListener("keydown", onKey); el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointerup", onUp); } };
 }

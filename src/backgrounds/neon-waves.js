@@ -5,9 +5,9 @@
    neonWaves(el, { colors: ["#FF4D2E", "#8B6CFF"], lines: 18, amplitude: 1 })   */
 import { shaderCanvas } from "../core/shader-canvas.js";
 
-export function neonWaves(el, { colors = ["#FF4D2E", "#8B6CFF"], bg = "#08080C", lines = 18, amplitude = 1, speed = 1 } = {}) {
+export function neonWaves(el, { colors = ["#FF4D2E", "#8B6CFF"], bg = "#08080C", lines = 18, amplitude = 1, speed = 1, dpr = 2 } = {}) {
   return shaderCanvas(el, {
-    speed, dpr: 2,
+    speed, dpr,
     uniforms: { uA: colors[0], uB: colors[1] || colors[0], uBg: bg, uLines: Math.min(28, lines), uAmp: amplitude },
     frag: `
 uniform vec3 uA, uB, uBg; uniform float uLines, uAmp;
