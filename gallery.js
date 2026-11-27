@@ -23,6 +23,12 @@ import { fireflies } from "./src/backgrounds/fireflies.js";
 import { tunnel } from "./src/backgrounds/tunnel.js";
 import { dither } from "./src/backgrounds/dither.js";
 import { smoke } from "./src/backgrounds/smoke.js";
+import { liquidChrome } from "./src/backgrounds/liquid-chrome.js";
+import { halftone } from "./src/backgrounds/halftone.js";
+import { moire } from "./src/backgrounds/moire.js";
+import { gradientBlob } from "./src/backgrounds/gradient-blob.js";
+import { ascii } from "./src/backgrounds/ascii.js";
+import { pointSphere } from "./src/backgrounds/point-sphere.js";
 import { preloader } from "./src/loaders/preloader.js";
 import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
@@ -51,6 +57,18 @@ import { odometer } from "./src/effects/odometer.js";
 import { horizontalScroll } from "./src/effects/horizontal-scroll.js";
 import { skewScroll } from "./src/effects/skew-scroll.js";
 import { buttonFill } from "./src/effects/button-fill.js";
+import { textPath } from "./src/effects/text-path.js";
+import { pixelReveal } from "./src/effects/pixel-reveal.js";
+import { variableProximity } from "./src/effects/variable-proximity.js";
+import { flipGrid } from "./src/effects/flip-grid.js";
+import { dragGallery } from "./src/effects/drag-gallery.js";
+import { tabIndicator } from "./src/effects/tab-indicator.js";
+import { blurIn } from "./src/effects/blur-in.js";
+import { accordion } from "./src/effects/accordion.js";
+import { PALETTES } from "./src/palettes/palettes.js";
+import { MODELS, harmony, scale, rolePalette, contrast, grade, toCSS } from "./src/palettes/color.js";
+import { PAIRINGS, pairingCSS } from "./src/fonts/pairings.js";
+import { RATIOS, typeScale, typeScaleCSS } from "./src/fonts/type-scale.js";
 
 const BACKGROUNDS = [
   { name: "Liquid Gradient", desc: "A silky colour field that folds into itself. The cursor pulls the folds.", run: el => liquidGradient(el), code: `liquidGradient(el, { colors: ["#0B0B10", "#EE4B2B", "#F6D5C8", "#2B0B07"] })` },
@@ -75,6 +93,12 @@ const BACKGROUNDS = [
   { name: "Infinite Tunnel", desc: "Flying down a ringed tube forever. The cursor shifts the vanishing point.", run: el => tunnel(el), code: `tunnel(el, { ring: "#EE4B2B", rings: 10 })` },
   { name: "Dither Gradient", desc: "A moving gradient drawn with a 1-bit dither pattern, like a risograph print.", run: el => dither(el), code: `dither(el, { ink: "#0E0E0E", paper: "#EE4B2B", pixel: 3 })` },
   { name: "Smoke", desc: "Plumes curling upward, lit warm from below. The cursor stirs a swirl.", run: el => smoke(el), code: `smoke(el, { glow: "#EE4B2B" })` },
+  { name: "Liquid Chrome", desc: "Molten polished metal folding slowly, with reflections sliding along each fold. The cursor presses a dent.", run: el => liquidChrome(el), code: `liquidChrome(el, { tint: "#EE4B2B" })` },
+  { name: "Halftone", desc: "A print-style dot screen; shapes drift across it as the dots grow and shrink. The cursor swells the dots.", run: el => halftone(el), code: `halftone(el, { ink: "#EE4B2B", paper: "#0E0E0E", cell: 12 })` },
+  { name: "Moiré", desc: "Two sets of fine rings drifting over each other, making large ghostly patterns. The cursor holds one centre.", run: el => moire(el), code: `moire(el, { ink: "#F2F0EB", freq: 150 })` },
+  { name: "Gradient Blob", desc: "One soft organic shape, breathing and shifting colour, with fine grain. The cursor pulls it.", run: el => gradientBlob(el), code: `gradientBlob(el, { colors: ["#EE4B2B", "#FF9A62", "#7A5CFF"] })` },
+  { name: "ASCII Field", desc: "A moving landscape drawn in characters; bright spots turn red. The cursor sends a ripple through the text.", run: el => ascii(el), code: `ascii(el, { accent: "#EE4B2B", cell: 14 })` },
+  { name: "Point Sphere", desc: "A 3D cloud of points turning slowly as waves ripple through it. Move across it to tilt. Also comes as a torus.", run: el => pointSphere(el), code: `pointSphere(el, { shape: "sphere" | "torus", count: 1600 })` },
 ];
 
 /* ---------- Background cards ---------- */
@@ -161,3 +185,103 @@ document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", 
 document.querySelectorAll(".fx").forEach(card => {
   card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
 });
+
+/* ---------- Batch four effects ---------- */
+textPath(demo("textPath"), { mode: "scroll", from: 4, to: -48 });
+const pixA = pixelReveal(demo("pixelReveal"), { mode: "depixel" });
+const pixB = pixelReveal(document.querySelector('[data-fx="pixelReveal"] [data-demo2]'), { mode: "blocks", block: 34 });
+handles.pixelReveal = { play: () => { pixA.play(); pixB.play(); } };
+variableProximity(demo("variableProximity"), { from: { wght: 300, wdth: 100 }, to: { wght: 900, wdth: 62 }, radius: 220 });
+handles.blurIn = blurIn(demo("blurIn"));
+const flip = flipGrid(demo("flipGrid"));
+document.querySelectorAll(".flip-bar button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.f === "shuffle") return flip.shuffle();
+  document.querySelectorAll(".flip-bar button").forEach(x => x.classList.toggle("on", x === b));
+  flip.filter(el => b.dataset.f === "all" || el.dataset.tag === b.dataset.f);
+}));
+dragGallery(demo("dragGallery"), { track: ".drag-track" });
+tabIndicator(demo("tabIndicator"), { color: "#EE4B2B" });
+demo("tabIndicator").addEventListener("click", e => e.preventDefault());
+accordion(demo("accordion"), { single: true });
+// Replay buttons are wired by the generic .fx loop above; handles resolve at click time.
+
+/* ---------- Copy helper ---------- */
+const toast = document.createElement("div");
+toast.className = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
+let toastT = 0;
+async function copy(text, msg = "Copied") {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast.textContent = msg; toast.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("on"), 1400);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (b) copy(b.dataset.copy, `Copied ${b.dataset.copy.length > 9 ? "CSS" : b.dataset.copy}`); });
+
+/* ---------- Colour palettes ---------- */
+const onColor = hex => (contrast(hex, "#FFFFFF") >= contrast(hex, "#0E0E0E") ? "#FFFFFF" : "#0E0E0E");
+const sw = (hex, label = "") => `<button type="button" class="sw" style="--c:${hex};--on:${onColor(hex)}" data-copy="${hex}" title="Copy ${hex}"><i></i><span>${label ? `<b>${label}</b>` : ""}${hex}</span></button>`;
+const vars = c => Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(";") + `;--on-accent:${onColor(c.accent)}`;
+const miniSite = c => `<div class="mini-site" style="${vars(c)}">
+  <div class="ms-nav"><b>Studio</b><span>Work</span><span>About</span></div>
+  <p class="ms-h">Make the page feel alive.</p>
+  <p class="ms-p">Muted text for captions and the second line of a thought.</p>
+  <div class="ms-row"><span class="ms-btn">Get started</span><span class="ms-link">Read more</span></div>
+  <div class="ms-card"><i></i><span>Surface card</span><em>New</em></div></div>`;
+const badges = c => [["Text", c.ink], ["Muted", c.muted], ["Accent", c.accent]].map(([n, v]) => { const r = contrast(v, c.bg), g = grade(r);
+  return `<span class="badge ${g === "fail" ? "bad" : ""}" title="${n} on background">${n} ${r}:1 <b>${g}</b></span>`; }).join("");
+
+document.getElementById("palGrid").innerHTML = PALETTES.map(p => `
+  <article class="pal">
+    ${miniSite(p.colors)}
+    <div class="pal-meta"><h3>${p.name}</h3><p>${p.mood}</p></div>
+    <div class="pal-strip">${Object.entries(p.colors).map(([k, v]) => sw(v, k)).join("")}</div>
+    <div class="pal-foot"><div class="badges">${badges(p.colors)}</div><button type="button" class="replay" data-copy="${toCSS(p.colors).replace(/"/g, "&quot;")}">Copy CSS</button></div>
+  </article>`).join("");
+
+const gen = { base: "#EE4B2B", model: "analogous", mode: "light" };
+const modelBar = document.getElementById("genModel");
+modelBar.innerHTML = Object.entries(MODELS).map(([k, m]) => `<button type="button" data-model="${k}"${k === gen.model ? ' class="on"' : ""}>${m.label}</button>`).join("");
+function renderGen() {
+  document.getElementById("genHarmony").innerHTML = harmony(gen.base, gen.model).map(h => sw(h)).join("");
+  const sc = scale(gen.base);
+  document.getElementById("genScale").innerHTML = Object.entries(sc).map(([k, v]) => sw(v, k)).join("");
+  const roles = rolePalette(gen.base, { mode: gen.mode });
+  document.getElementById("genPreview").innerHTML = miniSite(roles);
+  document.getElementById("genRoles").innerHTML = Object.entries(roles).map(([k, v]) => sw(v, k)).join("") + `<div class="badges">${badges(roles)}</div>`;
+  document.getElementById("copyRoles").dataset.copy = toCSS(roles);
+  document.getElementById("copyScale").dataset.copy = toCSS(Object.fromEntries(Object.entries(sc).map(([k, v]) => ["accent-" + k, v])));
+}
+const genColor = document.getElementById("genColor"), genHex = document.getElementById("genHex");
+genColor.addEventListener("input", () => { gen.base = genColor.value.toUpperCase(); genHex.value = gen.base; renderGen(); });
+genHex.addEventListener("change", () => { const v = genHex.value.trim().replace(/^#?/, "#"); if (/^#[0-9a-f]{6}$/i.test(v)) { gen.base = v.toUpperCase(); genColor.value = v; genHex.value = gen.base; renderGen(); } else genHex.value = gen.base; });
+modelBar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gen.model = b.dataset.model; modelBar.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderGen(); });
+document.getElementById("genMode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gen.mode = b.dataset.mode; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderGen(); });
+renderGen();
+
+/* ---------- Fonts ---------- */
+const DEFAULT_SAMPLE = { head: "Make the page feel alive", body: "Good type does most of the work before any motion starts. The quick brown fox jumps over the lazy dog, 0123456789." };
+const headStyle = d => `font-family:${d.stack};font-weight:${d.weight};${d.stretch ? `font-stretch:${d.stretch};` : ""}${d.upper ? "text-transform:uppercase;" : ""}${d.italic ? "font-style:italic;" : ""}`;
+document.getElementById("fontGrid").innerHTML = PAIRINGS.map(p => { const s = p.sample || DEFAULT_SAMPLE; return `
+  <article class="font-card">
+    <div class="spec"><p class="spec-h" style='${headStyle(p.display)}'>${s.head}</p><p class="spec-t" style='font-family:${p.text.stack}'>${s.body}</p></div>
+    <div class="font-meta"><div><h3>${p.name}</h3><p><b>${p.display.family}</b> with <b>${p.text.family}</b>. ${p.use}.</p></div>
+      <button type="button" class="replay" data-copy="${pairingCSS(p).replace(/"/g, "&quot;")}">Copy CSS</button></div>
+  </article>`; }).join("");
+// Load the specimen fonts only when the section comes near, not on first paint.
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return; io.disconnect();
+  PAIRINGS.forEach(p => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = p.href; document.head.append(l); });
+}, { rootMargin: "900px 0px" }).observe(document.getElementById("fonts"));
+
+const tsPair = document.getElementById("tsPair"), tsR0 = document.getElementById("tsR0"), tsR1 = document.getElementById("tsR1"), tsBase = document.getElementById("tsBase");
+tsPair.innerHTML = PAIRINGS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+const ratioOpts = sel => Object.entries(RATIOS).map(([n, v]) => `<option value="${v}"${v === sel ? " selected" : ""}>${n} (${v})</option>`).join("");
+tsR0.innerHTML = ratioOpts(1.2); tsR1.innerHTML = ratioOpts(1.333);
+function renderScale() {
+  const p = PAIRINGS.find(x => x.id === tsPair.value), opts = { base: tsBase.value.split(",").map(Number), ratio: [+tsR0.value, +tsR1.value], steps: [-2, 6] };
+  document.getElementById("tsRows").innerHTML = typeScale(opts).reverse().map(s => `
+    <div class="ts-row"><span class="ts-lab">Step ${s.step}<small>${Math.round(s.min)} to ${Math.round(s.max)}px</small></span>
+      <p style='font-size:${s.css};${s.step >= 2 ? headStyle(p.display) : `font-family:${p.text.stack}`};line-height:${s.step >= 2 ? 1 : 1.4}'>${s.step >= 2 ? (p.sample?.head || "Make it feel alive") : (p.sample?.body || DEFAULT_SAMPLE.body)}</p></div>`).join("");
+  document.getElementById("copyScaleType").dataset.copy = typeScaleCSS(opts);
+}
+[tsPair, tsR0, tsR1, tsBase].forEach(x => x.addEventListener("change", renderScale));
+renderScale();

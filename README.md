@@ -1,6 +1,6 @@
 # Motion library
 
-Live background motions and animation effects for websites. Every piece is one plain-JavaScript ES module with no dependencies, so it works in a static site, Vite, Next.js or React.
+Live background motions, animation effects, colour palettes and font pairings for websites. Every piece is one plain-JavaScript ES module with no dependencies, so it works in a static site, Vite, Next.js or React.
 
 ## See them
 
@@ -37,6 +37,12 @@ Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds c
 | `tunnel.js` | Infinite ringed tunnel; the cursor moves the vanishing point | `tunnel(el, { ring, wall, glow, rings, segments })` |
 | `dither.js` | Moving gradient in a 1-bit Bayer dither, like risograph | `dither(el, { ink, paper, pixel, contrast })` |
 | `smoke.js` | Plumes curling up, lit from below; the cursor swirls them | `smoke(el, { color, bg, glow, density })` |
+| `liquid-chrome.js` | Molten polished metal folding slowly; the cursor presses a dent | `liquidChrome(el, { tint, dark, scale })` |
+| `halftone.js` | Print-style dot screen with drifting shapes; the cursor swells the dots | `halftone(el, { ink, paper, cell, angle })` |
+| `moire.js` | Two ring patterns interfering, op-art style; the cursor holds one centre | `moire(el, { ink, paper, accent, freq })` |
+| `gradient-blob.js` | One soft breathing blob with grain, for calm heroes | `gradientBlob(el, { colors: [a, b, c], bg, size, grain })` |
+| `ascii.js` | A moving landscape drawn in characters (canvas 2D) | `ascii(el, { ink, accent, bg, cell, chars })` |
+| `point-sphere.js` | A 3D point cloud, sphere or torus, that tilts toward the cursor (canvas 2D) | `pointSphere(el, { shape: "sphere" \| "torus", color, accent, count })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -70,6 +76,14 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `horizontal-scroll.js` | Section pins while vertical scroll slides panels sideways | `horizontalScroll(section, { track })` |
 | `skew-scroll.js` | Images lean with scroll speed, spring upright | `skewScroll(images, { max })` |
 | `button-fill.js` | Colour floods in from the side the cursor enters | `buttonFill(buttons, { fill, text })` |
+| `text-path.js` | Text riding along an SVG curve, moved by scroll or looping | `textPath(svg, { mode: "scroll" \| "loop", from, to })` |
+| `pixel-reveal.js` | Images arrive as pixels that sharpen, or behind a cover breaking into blocks | `pixelReveal(img, { mode: "depixel" \| "blocks" })` |
+| `variable-proximity.js` | Letters near the cursor swell along variable-font axes | `variableProximity(el, { from: { wght: 300 }, to: { wght: 900 }, radius })` |
+| `blur-in.js` | Words come into focus one after another | `blurIn(el, { by: "words", blur, stagger })` |
+| `flip-grid.js` | Filter, shuffle or sort a grid; items glide to new places (FLIP) | `flipGrid(grid).filter(fn)` / `.shuffle()` / `.sort(cmp)` |
+| `drag-gallery.js` | A row you can grab and fling, with inertia and soft ends | `dragGallery(el, { track, friction, lean })` |
+| `tab-indicator.js` | A pill that slides behind the hovered tab and settles on the active one | `tabIndicator(nav, { color, follow: "hover" \| "active" })` |
+| `accordion.js` | Native `<details>` that open and close smoothly | `accordion(list, { single: true })` |
 
 ## Loaders and page transitions (`src/loaders/`)
 
@@ -79,6 +93,30 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`. Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
 
 Effects that play once return `{ play() }` for replaying; continuous ones return `{ destroy() }`.
+
+## Colour palettes (`src/palettes/`)
+
+Every palette uses the same six roles, written as CSS variables: `--bg`, `--surface`, `--ink`, `--muted`, `--accent`, `--accent2`. Build your site's CSS on those and any palette swaps in.
+
+| File | What it gives you |
+|---|---|
+| `palettes.js` | `PALETTES`: 16 curated palettes (light and dark), each with a name, mood and the six roles. Every `muted` passes 4.5:1 on its background. |
+| `color.js` | Tools that work in OKLCH, so steps look even to the eye: `harmony(hex, model)` (monochrome, analogous, complementary, split, triadic, tetradic), `scale(hex)` (50 to 950), `rolePalette(hex, { mode })` (all six roles from one colour, with readable text guaranteed), `contrast(a, b)`, `grade(ratio)`, `ensureContrast(hex, bg, 4.5)`, `toCSS(palette)`, `applyPalette(palette, el)`. |
+
+```js
+import { PALETTES } from "./src/palettes/palettes.js";
+import { applyPalette, rolePalette } from "./src/palettes/color.js";
+
+applyPalette(PALETTES.find(p => p.id === "midnight"));     // a curated one
+applyPalette(rolePalette("#2340D9", { mode: "dark" }));     // or one built from your brand colour
+```
+
+## Fonts (`src/fonts/`)
+
+| File | What it gives you |
+|---|---|
+| `pairings.js` | `PAIRINGS`: 13 free Google Fonts pairings (display + text), including one for Telugu and English. `loadPairing(p)` adds the stylesheet and sets `--font-display` and `--font-text`; `pairingCSS(p)` gives CSS to paste. |
+| `type-scale.js` | `typeScale({ base: [16, 19], ratio: [1.2, 1.333] })`: fluid font sizes with `clamp()`, a smaller ratio on phones and a larger one on desktop. `typeScaleCSS(...)` gives `--step--2` to `--step-6`. `RATIOS` lists the classic ratios. |
 
 ## Example
 
@@ -108,6 +146,7 @@ useEffect(() => { const bg = aurora(ref.current); return () => bg.destroy(); }, 
 - **Reduced motion:** backgrounds render one still frame and effects show their final state.
 - **No-JS safe:** effects work on your real text, so the content is there without JavaScript.
 - **One easing language** (`src/core/util.js`): arrivals are fast then soft, and wipes ease in and out.
+- **Shared runners:** shader backgrounds use `src/core/shader-canvas.js`, and canvas-2D ones use `src/core/canvas-loop.js`. Both handle sizing, the pointer, pausing and reduced motion, so a new background is mostly its drawing code.
 - **WebGL limit:** browsers allow about 16 live WebGL canvases per page. The gallery mounts previews only while they're on screen; on a real site you'll usually use one or two.
 
 ## Credits

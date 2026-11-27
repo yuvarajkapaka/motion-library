@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Motion Library — backgrounds and effects</title>
+  <title>Motion Library</title>
   <meta name="description" content="A library of live background motions and animation effects for websites.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +14,12 @@
 <body>
   <header class="top">
     <span class="mark">Motion library</span>
-    <nav><a href="#backgrounds">Backgrounds</a><a href="#effects">Effects</a><a href="#loaders">Loaders</a><a href="#use">How to use</a></nav>
+    <nav><a href="#backgrounds">Backgrounds</a><a href="#effects">Effects</a><a href="#loaders">Loaders</a><a href="#colours">Colours</a><a href="#fonts">Fonts</a><a href="#use">How to use</a></nav>
   </header>
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Twenty-two live backgrounds, twenty-six animation effects, three preloaders and three page transitions, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Twenty-eight live backgrounds, thirty-four animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -188,6 +188,66 @@
         </div></section></div>
         <div class="fx-info"><h3>Horizontal Scroll</h3><p>A section pins while vertical scrolling slides its panels sideways, then releases. Falls back to a normal stack on phones.</p><code>horizontalScroll(section, { track: ".hs-track" })</code></div>
       </article>
+
+      <article class="fx fx-wide" data-fx="textPath">
+        <div class="fx-stage fx-path"><svg class="demo-path" viewBox="0 0 1200 320" data-demo><path id="mxCurve" d="M-20,250 C260,40 520,40 640,170 S1000,330 1220,90" fill="none"/>
+          <text><textPath href="#mxCurve">Text that rides a curve as you scroll</textPath></text></svg></div>
+        <div class="fx-info"><h3>Text Path</h3><p>A line of text riding along any SVG curve. It slides as the page scrolls, or drifts on its own with <code>mode: "loop"</code>.</p><code>textPath(svg, { mode: "scroll", from: 0, to: -60 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="pixelReveal">
+        <div class="fx-stage fx-pix"><div class="demo-pix"><img src="assets/finova.webp" alt="FINOVA app screen" data-demo></div><div class="demo-pix"><img src="assets/campus-board.webp" alt="Campus Board app screen" data-demo2></div></div>
+        <div class="fx-info"><h3>Pixel Reveal</h3><p>Images arrive as chunky pixels that sharpen into the picture (left), or behind a cover that breaks away in blocks (right).</p><code>pixelReveal(img, { mode: "depixel" | "blocks" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="variableProximity">
+        <div class="fx-stage" data-proximity-area><p class="demo-prox" data-demo>Come closer</p></div>
+        <div class="fx-info"><h3>Variable Proximity</h3><p>Letters near the cursor swell in weight and narrow in width, using the variable font's own axes, then ease back.</p><code>variableProximity(el, { from: { wght: 300 }, to: { wght: 900 } })</code></div>
+      </article>
+
+      <article class="fx" data-fx="blurIn">
+        <div class="fx-stage"><p class="demo-text" data-demo>Words come into focus one after another, from soft and slightly low to sharp and in place.</p></div>
+        <div class="fx-info"><h3>Blur In</h3><p>A calmer cousin of Text Rise, for intros and quotes. Works by words or letters.</p><code>blurIn(el, { by: "words", blur: 12 })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="flipGrid">
+        <div class="fx-stage fx-flip">
+          <div class="flip-bar"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="web">Web</button><button type="button" data-f="ai">AI</button><button type="button" data-f="design">Design</button><button type="button" data-f="shuffle">Shuffle</button></div>
+          <div class="demo-flip" data-demo>
+            <div data-tag="web" style="--c:#EE4B2B">Campus Board<small>Web</small></div><div data-tag="ai" style="--c:#7A5CFF">Dub Studio<small>AI</small></div>
+            <div data-tag="design" style="--c:#F2F0EB">Issue 4<small>Design</small></div><div data-tag="web" style="--c:#FFB199">FINOVA<small>Web</small></div>
+            <div data-tag="ai" style="--c:#35D6F0">Voice Clone<small>AI</small></div><div data-tag="design" style="--c:#C6F432">Motion Library<small>Design</small></div>
+            <div data-tag="web" style="--c:#F7C948">Dukaan Studio<small>Web</small></div><div data-tag="ai" style="--c:#E05DAA">Transcriber<small>AI</small></div>
+          </div>
+        </div>
+        <div class="fx-info"><h3>Flip Grid</h3><p>Filter, shuffle or sort a grid and every card glides to its new place. Leaving cards shrink away, arriving cards grow in.</p><code>flipGrid(grid).filter(el =&gt; el.dataset.tag === "web")</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="dragGallery">
+        <div class="fx-stage fx-drag"><div class="demo-drag" data-demo><div class="drag-track">
+          <figure><img src="assets/finova.webp" alt=""><figcaption>FINOVA</figcaption></figure>
+          <figure><img src="assets/dub-review.webp" alt=""><figcaption>Dub Studio</figcaption></figure>
+          <figure><img src="assets/campus-board.webp" alt=""><figcaption>Campus Board</figcaption></figure>
+          <figure><img src="assets/dukaan-studio.webp" alt=""><figcaption>Dukaan Studio</figcaption></figure>
+          <figure><img src="assets/sample.webp" alt=""><figcaption>Sample</figcaption></figure>
+          <figure><img src="assets/finova.webp" alt=""><figcaption>FINOVA again</figcaption></figure>
+        </div></div></div>
+        <div class="fx-info"><h3>Drag Gallery</h3><p>Grab the row and fling it. It glides on after you let go, slows naturally, stretches at the ends and leans with the speed. Mouse, touch, pen and trackpad swipes.</p><code>dragGallery(el, { track: ".drag-track" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="tabIndicator">
+        <div class="fx-stage"><nav class="demo-tabs" data-demo><a href="#effects" class="is-active">Work</a><a href="#effects">About</a><a href="#effects">Journal</a><a href="#effects">Contact</a></nav></div>
+        <div class="fx-info"><h3>Tab Indicator</h3><p>A pill slides behind whichever tab you hover and settles back on the active one. For navs, tabs and segmented controls.</p><code>tabIndicator(nav, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="accordion">
+        <div class="fx-stage fx-acc"><div class="demo-acc" data-demo>
+          <details><summary>Do these work with React?</summary><div><p>Yes. Call the function in an effect and call <code>.destroy()</code> in its cleanup.</p></div></details>
+          <details><summary>What about people who turn motion off?</summary><div><p>Every piece checks the system setting and shows its final state without animating.</p></div></details>
+          <details><summary>Do I need a build step?</summary><div><p>No. They are plain ES modules; any web server will do.</p></div></details>
+        </div></div>
+        <div class="fx-info"><h3>Accordion</h3><p>Native <code>&lt;details&gt;</code> panels that open and close smoothly instead of snapping, keeping the built-in keyboard and screen-reader behaviour.</p><code>accordion(list, { single: true })</code></div>
+      </article>
     </div>
   </section>
 
@@ -208,6 +268,49 @@
         <div class="fx-info"><h3>Page transition: circle</h3><p>A circle grows from exactly where you clicked until it fills the screen.</p><code>pageTransition({ style: "circle" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="stack">Play stack</button></div>
         <div class="fx-info"><h3>Page transition: stack</h3><p>An accent panel and a dark panel slide up in quick succession, then away.</p><code>pageTransition({ style: "stack" })</code></div></article>
+    </div>
+  </section>
+
+  <!-- ============ COLOURS ============ -->
+  <section class="sec" id="colours">
+    <div class="sec-head"><h2>Colour palettes</h2><p>Build a palette from one colour, or start from a curated set. Every palette uses the same six roles, so they swap into a site without touching the CSS.</p></div>
+
+    <div class="gen">
+      <div class="gen-controls">
+        <label class="gen-pick"><input type="color" id="genColor" value="#EE4B2B"><span><b>Base colour</b><input type="text" id="genHex" value="#EE4B2B" spellcheck="false" aria-label="Base colour hex"></span></label>
+        <div class="seg" id="genModel" role="group" aria-label="Palette model"></div>
+        <div class="seg" id="genMode" role="group" aria-label="Light or dark"><button type="button" data-mode="light" class="on">Light site</button><button type="button" data-mode="dark">Dark site</button></div>
+      </div>
+      <div class="gen-out">
+        <div><h3 class="gen-h">Harmony</h3><div class="swatches" id="genHarmony"></div></div>
+        <div><h3 class="gen-h">Scale, 50 to 950</h3><div class="scale" id="genScale"></div></div>
+        <div class="gen-site">
+          <div class="mini" id="genPreview"></div>
+          <div class="gen-roles"><h3 class="gen-h">Site roles</h3><div class="roles" id="genRoles"></div>
+            <div class="gen-copy"><button type="button" class="replay" id="copyRoles">Copy roles CSS</button><button type="button" class="replay" id="copyScale">Copy scale CSS</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Curated palettes</h3>
+    <div class="pal-grid" id="palGrid"></div>
+  </section>
+
+  <!-- ============ FONTS ============ -->
+  <section class="sec" id="fonts">
+    <div class="sec-head"><h2>Font pairings</h2><p>Thirteen free Google Fonts pairings, each a display face for headings and a text face for reading. Copy the CSS and it's set.</p></div>
+    <div class="font-grid" id="fontGrid"></div>
+
+    <h3 class="sub">Fluid type scale</h3>
+    <div class="ts">
+      <div class="ts-controls">
+        <label>Fonts <select id="tsPair"></select></label>
+        <label>Phone ratio <select id="tsR0"></select></label>
+        <label>Desktop ratio <select id="tsR1"></select></label>
+        <label>Body size <select id="tsBase"><option value="15,17">15 to 17px</option><option value="16,19" selected>16 to 19px</option><option value="17,21">17 to 21px</option></select></label>
+        <button type="button" class="replay" id="copyScaleType">Copy scale CSS</button>
+      </div>
+      <div class="ts-rows" id="tsRows"></div>
     </div>
   </section>
 
