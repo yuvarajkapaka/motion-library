@@ -136,10 +136,18 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
   const wait = () => { if (dead) return; if (gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) finish(); else poll = requestAnimationFrame(wait); };
   if (parallel) poll = requestAnimationFrame(wait); else finish();
 
+  // The pointer is tracked on the window and tested against the element's box, so content layered on
+  // top of the background (headings, buttons) never blocks the cursor effect.
   const area = pointerArea || el;
-  const onMove = e => { const b = el.getBoundingClientRect(); mT[0] = (e.clientX - b.left) / b.width; mT[1] = 1 - (e.clientY - b.top) / b.height; hoverT = 1; };
   const onLeave = () => { mT[0] = .5; mT[1] = .5; hoverT = 0; };
-  if (!reduced) { area.addEventListener("pointermove", onMove); area.addEventListener("pointerleave", onLeave); }
+  const onMove = e => {
+    if (!visible) return;
+    const a = area.getBoundingClientRect();
+    if (e.clientX < a.left || e.clientX > a.right || e.clientY < a.top || e.clientY > a.bottom) { if (hoverT) onLeave(); return; }
+    const b = el.getBoundingClientRect(); mT[0] = (e.clientX - b.left) / b.width; mT[1] = 1 - (e.clientY - b.top) / b.height; hoverT = 1;
+  };
+  const onOut = e => { if (!e.relatedTarget) onLeave(); };   // pointer left the window
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
 
   const ro = new ResizeObserver(resize); ro.observe(el);
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
@@ -152,7 +160,7 @@ function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerAr
     destroy() {
       dead = true; cancelAnimationFrame(poll);
       stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
-      area.removeEventListener("pointermove", onMove); area.removeEventListener("pointerleave", onLeave);
+      removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut);
       gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.remove();
     },
   };

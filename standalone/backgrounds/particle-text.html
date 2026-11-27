@@ -68,15 +68,21 @@ function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3
   };
   const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
-  const onMove = e => { const b = el.getBoundingClientRect(); mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true; };
-  const onLeave = () => { mouse.on = false; };
-  if (!reduced) { el.addEventListener("pointermove", onMove); el.addEventListener("pointerleave", onLeave); }
+  // Tracked on the window and tested against the element's box, so content on top never blocks it.
+  const onMove = e => {
+    if (!visible) return;
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { mouse.on = false; return; }
+    mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true;
+  };
+  const onOut = e => { if (!e.relatedTarget) mouse.on = false; };
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
   const ro = new ResizeObserver(doResize); ro.observe(el);
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
   const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
   doResize(); start();
   return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
-    el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerleave", onLeave); canvas.remove(); } };
+    removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut); canvas.remove(); } };
 }
 return { canvasLoop };
 })();
