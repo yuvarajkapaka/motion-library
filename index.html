@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion Library — backgrounds and effects</title>
+  <meta name="description" content="A library of live background motions and animation effects for websites.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <header class="top">
+    <span class="mark">Motion library</span>
+    <nav><a href="#backgrounds">Backgrounds</a><a href="#effects">Effects</a><a href="#use">How to use</a></nav>
+  </header>
+
+  <section class="intro">
+    <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
+    <p>Eight live backgrounds and ten animation effects, each a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+  </section>
+
+  <!-- ============ BACKGROUNDS ============ -->
+  <section class="sec" id="backgrounds">
+    <div class="sec-head"><h2>Backgrounds</h2><p>Move your cursor over a preview. Open one full screen to feel it properly.</p></div>
+    <div class="grid" id="bgGrid"></div>
+  </section>
+
+  <!-- ============ EFFECTS ============ -->
+  <section class="sec" id="effects">
+    <div class="sec-head"><h2>Effects</h2><p>Each one plays as it scrolls into view. Press Replay to see it again.</p></div>
+    <div class="fx-grid">
+
+      <article class="fx" data-fx="textRise">
+        <div class="fx-stage"><p class="demo-big" data-demo>Letters rise</p></div>
+        <div class="fx-info"><h3>Text Rise</h3><p>Letters, words or lines rise out of an invisible mask, one after another.</p><code>textRise(el, { by: "chars" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="textRiseLines">
+        <div class="fx-stage"><p class="demo-text" data-demo>Lines can rise too. This paragraph wraps across several lines, and each line slides up from its own mask, a beat after the one above it.</p></div>
+        <div class="fx-info"><h3>Line Rise</h3><p>The same effect by line, for paragraphs and standfirsts.</p><code>textRise(el, { by: "lines" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="textScramble">
+        <div class="fx-stage"><p class="demo-mono" data-demo>DECODING THE SIGNAL</p></div>
+        <div class="fx-info"><h3>Text Scramble</h3><p>Random glyphs decode into the real words, settling left to right. Also works on hover.</p><code>textScramble(el, { trigger: "view" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="splitFlap">
+        <div class="fx-stage"><p class="demo-flap" data-demo>Now boarding</p></div>
+        <div class="fx-info"><h3>Split-Flap</h3><p>Letters flip through the alphabet and land, like an airport departures board.</p><code>splitFlap(el)</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="marquee">
+        <div class="fx-stage fx-red"><div class="demo-marquee" data-demo><span>Selected work</span><em>scroll fast to push me</em></div></div>
+        <div class="fx-info"><h3>Marquee</h3><p>An endless band that speeds up with your scroll, follows its direction and leans with the speed.</p><code>marquee(el, { speed: 60 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="magnetic">
+        <div class="fx-stage"><a class="demo-mag" href="#effects" data-demo><span>Hire me</span></a></div>
+        <div class="fx-info"><h3>Magnetic</h3><p>A button leans toward the cursor and springs back with a small overshoot.</p><code>magnetic(el, { strength: .35 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="cursor">
+        <div class="fx-stage"><div class="demo-cursor" data-cursor="View" data-demo>Hover me</div></div>
+        <div class="fx-info"><h3>Cursor</h3><p>A dot that trails the pointer and grows into a labelled disc over anything with <code>data-cursor</code>. It's running on this whole page.</p><code>cursor({ color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="revealCurtain">
+        <div class="fx-stage"><div class="demo-img" data-demo><img src="assets/sample.webp" alt="Sample screenshot" width="1440" height="900"></div></div>
+        <div class="fx-info"><h3>Reveal: curtain</h3><p>A coloured panel slides off and the image settles from a slight zoom.</p><code>reveal(el, { mode: "curtain" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="revealMask">
+        <div class="fx-stage"><div class="demo-img" data-demo><img src="assets/sample.webp" alt="Sample screenshot" width="1440" height="900"></div></div>
+        <div class="fx-info"><h3>Reveal: mask</h3><p>The image rises up through a clip mask. There's also <code>mode: "wipe"</code>.</p><code>reveal(el, { mode: "mask" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx fx-wide fx-tall" data-fx="wordLight">
+        <div class="fx-stage fx-paper"><p class="demo-words" data-demo>Scroll slowly through this paragraph. Each word lights up as you reach it, as if the page were reading itself to you, and if you scroll back up they dim again. It works best on a short statement near the top of a page.</p></div>
+        <div class="fx-info"><h3>Word Light</h3><p>Words light up one by one, tied directly to scroll position.</p><code>wordLight(el)</code></div>
+      </article>
+
+      <article class="fx" data-fx="counter">
+        <div class="fx-stage"><p class="demo-num"><b data-demo data-to="112">112</b><span>tests passing</span></p></div>
+        <div class="fx-info"><h3>Counter</h3><p>A number rolls up to its value, fast at first and easing into place.</p><code>counter(el, { to: 112 })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="glitch">
+        <div class="fx-stage"><p class="demo-big" data-demo>Glitch</p></div>
+        <div class="fx-info"><h3>Glitch</h3><p>A short burst of RGB split and sliced scanlines, then clean again. Hover it.</p><code>glitch(el, { trigger: "hover" })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ HOW TO USE ============ -->
+  <section class="sec use" id="use">
+    <div class="sec-head"><h2>How to use</h2><p>Copy the <code>src</code> folder into your site, then import what you need.</p></div>
+<pre><code>&lt;section class="hero" style="position:relative; height:100vh"&gt;…&lt;/section&gt;
+
+&lt;script type="module"&gt;
+  import { liquidGradient } from "./src/backgrounds/liquid-gradient.js";
+  import { textRise } from "./src/effects/text-rise.js";
+
+  liquidGradient(document.querySelector(".hero"), {
+    colors: ["#0B0B10", "#EE4B2B", "#F6D5C8", "#2B0B07"],
+  });
+  textRise(document.querySelector("h1"), { by: "chars" });
+&lt;/script&gt;</code></pre>
+    <ul class="notes">
+      <li><b>Every function returns a handle.</b> Call <code>.destroy()</code> to remove it, for example when a React component unmounts.</li>
+      <li><b>Backgrounds</b> add a canvas behind the element's content and size themselves to it. Put your content in the element as usual.</li>
+      <li><b>Reduced motion is built in.</b> Backgrounds render one still frame, and effects show their final state.</li>
+      <li><b>Use ES modules.</b> Serve the folder through any web server (Vite, Vercel, <code>python -m http.server</code>); browsers block modules opened straight from a file.</li>
+    </ul>
+  </section>
+
+  <footer class="foot"><span>Motion library</span><span>Plain JavaScript, no dependencies</span></footer>
+
+  <div class="full" id="full" hidden>
+    <div class="full-stage" id="fullStage"></div>
+    <div class="full-bar"><span id="fullName"></span><button type="button" id="fullClose">Close</button></div>
+  </div>
+</body>
+</html>
