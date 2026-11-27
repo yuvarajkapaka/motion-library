@@ -37,6 +37,15 @@ import { eventHorizon } from "./src/backgrounds/event-horizon.js";
 import { oceanSunset } from "./src/backgrounds/ocean-sunset.js";
 import { nebula } from "./src/backgrounds/nebula.js";
 import { particleText } from "./src/backgrounds/particle-text.js";
+import { plasmaGlobe } from "./src/backgrounds/plasma-globe.js";
+import { rainGlass } from "./src/backgrounds/rain-glass.js";
+import { mistyPeaks } from "./src/backgrounds/misty-peaks.js";
+import { kaleidoscope } from "./src/backgrounds/kaleidoscope.js";
+import { soapBubbles } from "./src/backgrounds/soap-bubbles.js";
+import { spiralGalaxy } from "./src/backgrounds/spiral-galaxy.js";
+import { cloudSky } from "./src/backgrounds/cloud-sky.js";
+import { inkBloom } from "./src/backgrounds/ink-bloom.js";
+import { circuit } from "./src/backgrounds/circuit.js";
 import { preloader } from "./src/loaders/preloader.js";
 import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
@@ -137,6 +146,15 @@ const BACKGROUNDS = [
   { name: "Ocean Sunset", desc: "An endless sea under a low sun; the waves glitter in a path toward you and fade into haze. The cursor moves the sun.", run: el => oceanSunset(el), code: `oceanSunset(el, { horizon: "#FF8A5B", sun: "#FFB36B" })` },
   { name: "Nebula", desc: "Churning clouds of glowing gas with bright cores, dark dust lanes and twinkling stars, with gentle parallax under the cursor.", run: el => nebula(el), code: `nebula(el, { colors: ["#4A2BC2", "#E8406A", "#FFC39A"] })` },
   { name: "Particle Text", desc: "Thousands of particles assemble into a word, hold, burst and re-form as the next. The cursor pushes them like sand.", run: el => particleText(el, { words: ["Motion", "Library", "Yuvaraj"] }), code: `particleText(el, { words: ["Your", "Name"] })` },
+  { name: "Plasma Globe", desc: "Electric tendrils crackle from a glowing core to the glass. Hover and two arcs reach for your cursor.", run: el => plasmaGlobe(el), code: `plasmaGlobe(el, { arc: "#B78CFF", core: "#FF5AA8" })` },
+  { name: "Rain on Glass", desc: "A rainy window at night: city lights in bokeh, clinging drops, and drops sliding down. The cursor wipes the fog.", run: el => rainGlass(el), code: `rainGlass(el, { fog: "#9AA3B5" })` },
+  { name: "Misty Peaks", desc: "Layer after layer of ridges at dawn, each sinking into valley mist, drifting past slowly. The cursor adds parallax.", run: el => mistyPeaks(el), code: `mistyPeaks(el, { horizon: "#F4C7A5", near: "#262238" })` },
+  { name: "Kaleidoscope", desc: "Flowing colour mirrored into a turning rosette with stained-glass leading. The cursor shifts what the mirrors see.", run: el => kaleidoscope(el), code: `kaleidoscope(el, { colors: ["#1B1446", "#EE4B2B", "#FFD27A"], mirrors: 8 })` },
+  { name: "Soap Bubbles", desc: "Bubbles drift upward with swirling rainbow skins and a window of light. They edge away from your cursor.", run: el => soapBubbles(el), code: `soapBubbles(el, { count: 10 })` },
+  { name: "Spiral Galaxy", desc: "A turning spiral galaxy: golden core, blue arms with pink star-forming knots and dark dust lanes. The cursor tilts it.", run: el => spiralGalaxy(el), code: `spiralGalaxy(el, { arms: "#9CC4FF", armCount: 2 })` },
+  { name: "Cloud Sky", desc: "Soft clouds drift across a bright sky, silver on the sun side and blue-grey underneath. Calm and friendly.", run: el => cloudSky(el), code: `cloudSky(el, { cover: .5 })` },
+  { name: "Ink Bloom", desc: "Drops of ink bloom in feathery tendrils on paper-white, then fade as new ones land. Hover to drop ink at the cursor.", run: el => inkBloom(el), code: `inkBloom(el, { ink: "#1B1F3B", accent: "#EE4B2B" })` },
+  { name: "Circuit", desc: "Fine circuit traces with pulses of light racing along them; pads flash on arrival. Pulses fire from traces near the cursor.", run: el => circuit(el), code: `circuit(el, { pulse: "#EE4B2B", grid: 22 })` },
 ];
 
 /* ---------- Background cards ---------- */

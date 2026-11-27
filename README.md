@@ -18,7 +18,7 @@ Every piece also exists as its own HTML file, sorted into folders. Open `standal
 ```
 standalone/
   index.html                  list of everything
-  backgrounds/*.html          36 full-screen backgrounds (press H to hide the info panel)
+  backgrounds/*.html          45 full-screen backgrounds (press H to hide the info panel)
   effects/*.html              58 effect demos, one per file
   loaders/                    preloaders and page transitions
   colours/palette-tools.html  generator and curated palettes
@@ -69,6 +69,15 @@ The folder is generated from the gallery. After adding or changing a piece, rebu
 | `ocean-sunset.js` | Endless sea with a glittering sun path; the cursor moves the sun | `oceanSunset(el, { skyTop, horizon, sun, deep })` |
 | `nebula.js` | Glowing gas clouds, dust lanes and twinkling stars with parallax | `nebula(el, { colors: [a, b, c], density })` |
 | `particle-text.js` | Particles assemble into words, burst and re-form; the cursor pushes them (canvas 2D) | `particleText(el, { words: ["Your", "Name"], colors, font, stretch })` |
+| `plasma-globe.js` | Electric arcs from a core to the glass; two reach for the cursor | `plasmaGlobe(el, { arc, core, glass, size })` |
+| `rain-glass.js` | Rainy night window: bokeh lights, clinging and sliding drops; the cursor wipes fog | `rainGlass(el, { fog, lights })` |
+| `misty-peaks.js` | Layered mountain ridges at dawn sinking into mist, with parallax | `mistyPeaks(el, { skyTop, horizon, far, near, mist })` |
+| `kaleidoscope.js` | Mirrored flowing colour with stained-glass leading | `kaleidoscope(el, { colors, mirrors })` |
+| `soap-bubbles.js` | Rising bubbles with thin-film rainbow skins | `soapBubbles(el, { top, bottom, count })` |
+| `spiral-galaxy.js` | A turning spiral galaxy with dust lanes and star-forming knots | `spiralGalaxy(el, { core, arms, knots, armCount })` |
+| `cloud-sky.js` | Soft sunlit clouds drifting across a bright sky | `cloudSky(el, { top, horizon, cover })` |
+| `ink-bloom.js` | Ink drops blooming and fading on paper; hover to drop ink | `inkBloom(el, { paper, ink, accent, cycle })` |
+| `circuit.js` | Circuit traces with racing light pulses (canvas 2D) | `circuit(el, { trace, pulse, grid })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
