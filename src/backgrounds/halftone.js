@@ -7,7 +7,7 @@ import { shaderCanvas, NOISE } from "../core/shader-canvas.js";
 export function halftone(el, { ink = "#EE4B2B", paper = "#0E0E0E", cell = 12, angle = 22, speed = 1 } = {}) {
   const r = Math.min(devicePixelRatio || 1, 2);
   return shaderCanvas(el, {
-    speed, dpr: 2,
+    speed, dpr: 2, adaptive: false,   // pixel-sized pattern: keep it exact
     uniforms: { uInk: ink, uPaper: paper, uCell: cell * r, uAngle: angle * Math.PI / 180 },
     frag: `
 uniform vec3 uInk, uPaper; uniform float uCell, uAngle;

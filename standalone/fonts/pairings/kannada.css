@@ -1,0 +1,7 @@
+/* Kannada and English: Baloo Tamma 2 with Noto Sans Kannada. Bilingual Kannada sites; both faces cover Kannada and Latin. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@400..800&family=Noto+Sans+Kannada:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Baloo Tamma 2", system-ui, sans-serif;
+  --font-text: "Noto Sans Kannada", system-ui, sans-serif;
+}

@@ -1,0 +1,10 @@
+/* Desert Night (dark): Warm black, amber and sage. Calm, cinematic.
+   Text 15.5:1, muted 6.8:1, accent 8.7:1 on the background. */
+:root {
+  --bg: #14110F;
+  --surface: #221D19;
+  --ink: #F2E8DC;
+  --muted: #A8998A;
+  --accent: #E9A23B;
+  --accent2: #6FB7A8;
+}

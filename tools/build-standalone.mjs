@@ -13,7 +13,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "standalone");
-const read = p => readFileSync(join(ROOT, p), "utf8");
+// Normalise line endings: a Windows checkout (core.autocrlf) gives CRLF, and the block markers below expect LF.
+const lf = s => s.replace(/\r\n/g, "\n");
+const read = p => lf(readFileSync(join(ROOT, p), "utf8"));
 const gallery = read("gallery.js"), page = read("index.html"), css = read("gallery.css");
 const FONTS = page.match(/<link rel="preconnect"[^>]*>\s*<link rel="preconnect"[^>]*>\s*<link href="https:\/\/fonts\.googleapis\.com[^>]*>/)[0];
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -27,7 +29,7 @@ const names = list => list.split(",").map(s => s.trim()).filter(Boolean);
 const modules = new Map();
 function load(abs) {
   if (modules.has(abs)) return modules.get(abs);
-  const src = readFileSync(abs, "utf8");
+  const src = lf(readFileSync(abs, "utf8"));
   const deps = [...src.matchAll(IMPORT_RE)].map(m => ({ names: names(m[1]), path: resolve(dirname(abs), m[2]) }));
   const exports = [...src.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
   const id = "__" + relative(join(ROOT, "src"), abs).replace(/\\/g, "/").replace(/\.js$/, "").replace(/\W/g, "_");
@@ -100,7 +102,8 @@ const BG_STYLE = `html, body { margin: 0; height: 100%; background: #0E0E0E; col
 .bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .bar a:hover, .bar button:hover { border-color: #fff; }
 .show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
-.info.hide ~ .show { opacity: 1; pointer-events: auto; }`;
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }`;
 
 function backgroundPage(b) {
   const mount = b.square
@@ -182,7 +185,7 @@ for (const b of BG) { const f = `backgrounds/${slug(b.name)}.html`; write(f, bac
 for (const fx of FX) { const { title, html } = effectPage(fx); const f = `effects/${kebab(fx.key)}.html`; write(f, html); made.effects.push({ f, name: title }); }
 
 write("loaders/loaders-and-transitions.html", sectionPage("Loaders and transitions", "loaders", blocks.loaders));
-made.loaders.push({ f: "loaders/loaders-and-transitions.html", name: "Preloaders and page transitions", desc: "Three preloaders (counter, split, stroke) and three page transitions (wipe, circle, stack). Press a button to play each." });
+made.loaders.push({ f: "loaders/loaders-and-transitions.html", name: "Preloaders and page transitions", desc: "Five preloaders (counter, split, stroke, bars, fill) and nine page transitions (wipe, circle, stack, blinds, pixels, curve, doors, slices, diamond). Press a button to play each." });
 
 write("colours/palette-tools.html", sectionPage("Colour palettes", "colours", blocks.copy + blocks.colours));
 const { PALETTES } = await import(pathToFileURL(join(ROOT, "src/palettes/palettes.js")));
@@ -194,13 +197,13 @@ for (const p of PALETTES) {
 ${toCSS(c)}
 `);
 }
-made.colours.push({ f: "colours/palette-tools.html", name: "Palette generator and curated palettes", desc: "Build a palette from one colour, or browse the 16 curated ones. Click a swatch to copy it." });
+made.colours.push({ f: "colours/palette-tools.html", name: "Palette generator and curated palettes", desc: `Build a palette from one colour, or browse the ${PALETTES.length} curated ones. Click a swatch to copy it.` });
 made.colours.push({ f: "colours/palettes/", name: `${PALETTES.length} palettes as CSS files`, desc: "One file per palette with the six roles as CSS variables. Link one and your site takes its colours." });
 
 write("fonts/font-pairings.html", sectionPage("Font pairings", "fonts", blocks.copy + blocks.fonts));
 const { PAIRINGS, pairingCSS } = await import(pathToFileURL(join(ROOT, "src/fonts/pairings.js")));
 for (const p of PAIRINGS) write(`fonts/pairings/${p.id}.css`, `/* ${p.name}: ${p.display.family} with ${p.text.family}. ${p.use}. */\n${pairingCSS(p)}\n`);
-made.fonts.push({ f: "fonts/font-pairings.html", name: "Font pairings and type scale", desc: "13 pairings as live specimens, plus a fluid type scale you can tune and copy." });
+made.fonts.push({ f: "fonts/font-pairings.html", name: "Font pairings and type scale", desc: `${PAIRINGS.length} pairings as live specimens, plus a fluid type scale you can tune and copy.` });
 made.fonts.push({ f: "fonts/pairings/", name: `${PAIRINGS.length} pairings as CSS files`, desc: "One file per pairing: the Google Fonts import plus --font-display and --font-text." });
 
 /* ---------- the index ---------- */

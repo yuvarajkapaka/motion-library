@@ -1,0 +1,7 @@
+/* Headline: Oswald with Merriweather. News, sport, campaigns, anything loud and tall. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Merriweather:wght@400;700&display=swap");
+
+:root {
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-text: "Merriweather", Georgia, serif;
+}

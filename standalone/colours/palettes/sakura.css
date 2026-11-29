@@ -1,0 +1,10 @@
+/* Sakura (light): Cherry blossom, plum ink and a fresh leaf green.
+   Text 15.5:1, muted 6:1, accent 4.9:1 on the background. */
+:root {
+  --bg: #FFF5F7;
+  --surface: #FCE4EA;
+  --ink: #2B1A20;
+  --muted: #7A5560;
+  --accent: #C92A62;
+  --accent2: #3F7D58;
+}

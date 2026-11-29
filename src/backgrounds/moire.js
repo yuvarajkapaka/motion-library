@@ -7,7 +7,7 @@ import { shaderCanvas } from "../core/shader-canvas.js";
 
 export function moire(el, { ink = "#F2F0EB", paper = "#0E0E0E", accent = "#EE4B2B", freq = 150, speed = 1 } = {}) {
   return shaderCanvas(el, {
-    speed, dpr: 2,
+    speed, dpr: 2, adaptive: false,   // pixel-sized pattern: keep it exact
     uniforms: { uInk: ink, uPaper: paper, uAcc: accent, uFreq: freq },
     frag: `
 uniform vec3 uInk, uPaper, uAcc; uniform float uFreq;

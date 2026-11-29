@@ -1,0 +1,10 @@
+/* Butter (light): Buttery yellow with cobalt and tomato. Cheerful, bold.
+   Text 16.6:1, muted 5.8:1, accent 5:1 on the background. */
+:root {
+  --bg: #FFFBEA;
+  --surface: #FFF1BF;
+  --ink: #1F1B0E;
+  --muted: #6B6247;
+  --accent: #2D5BFF;
+  --accent2: #E8462A;
+}

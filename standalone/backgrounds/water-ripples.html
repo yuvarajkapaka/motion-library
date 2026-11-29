@@ -21,6 +21,7 @@ html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
 .bar a:hover, .bar button:hover { border-color: #fff; }
 .show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }
 </style>
 </head>
 <body>

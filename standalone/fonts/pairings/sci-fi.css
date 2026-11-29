@@ -1,0 +1,7 @@
+/* Sci-fi: Orbitron with Sora. Games, hardware, AI launches, space and future things. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Sora:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Orbitron", system-ui, sans-serif;
+  --font-text: "Sora", system-ui, sans-serif;
+}

@@ -1,0 +1,7 @@
+/* Tamil and English: Arima with Hind Madurai. Bilingual Tamil sites; both faces cover Tamil and Latin. */
+@import url("https://fonts.googleapis.com/css2?family=Arima:wght@400..700&family=Hind+Madurai:wght@400;500;600&display=swap");
+
+:root {
+  --font-display: "Arima", system-ui, sans-serif;
+  --font-text: "Hind Madurai", system-ui, sans-serif;
+}

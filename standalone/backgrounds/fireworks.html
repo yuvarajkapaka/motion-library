@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fireworks · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Fireworks</h1>
+  <p>Rockets climb and burst into peonies, rings and drooping willows that fall through their own smoke. Shells aim toward the cursor; click to launch one right there.</p>
+  <code>fireworks(el, { colors: [&quot;#EE4B2B&quot;, &quot;#FFD27A&quot;, &quot;#7A5CFF&quot;], rate: 1 })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __core_frame_budget = (() => {
+/* Frame budget — shared by every animated canvas in the library.
+
+   pacer(fps)  Steady frame pacing. On a 120/144/165 Hz screen a background does
+               not need to redraw every refresh; this picks a whole number of
+               refreshes per draw (165 Hz at fps 60 draws every 3rd refresh, 55 fps,
+               evenly spaced) instead of the uneven 3-3-2 rhythm a plain timer gives.
+               When frames are already slow it never skips any.
+
+   governor    Every shader canvas on the page draws in the same browser frame, so
+               slow frames mean the GPU is over budget for all of them together.
+               When frames run slow, every canvas renders at a lower resolution
+               (CSS still stretches it to full size); when there is headroom again,
+               resolution climbs back. A scale that proved too slow becomes a
+               ceiling that lifts slowly, so it settles instead of oscillating.      */
+
+let vsync = 1000 / 60;            // estimated refresh interval, ms
+let lastTick = 0;
+
+/** Call once per animation frame (extra calls in the same frame are ignored). */
+function tick(now) {
+  if (now === lastTick) return false;
+  const dt = lastTick ? now - lastTick : 0; lastTick = now;
+  if (!dt || dt > 250) return false;               // first frame, or the tab was away
+  // Drop quickly toward the shortest interval seen, rise very slowly (the screen may change).
+  vsync = dt < vsync ? vsync * .7 + dt * .3 : vsync + (dt - vsync) * .002;
+  governor.sample(dt);
+  return true;
+}
+
+function pacer(fps = 60) {
+  let prev = 0;
+  return now => {                                  // true when this frame should draw
+    tick(now);
+    if (!fps || fps >= 240) { prev = now; return true; }
+    const every = Math.max(1, Math.round(1000 / fps / vsync));
+    if (prev && now - prev < every * vsync - vsync * .5) return false;
+    prev = now; return true;
+  };
+}
+
+const SLOW = 1000 / 38, FAST = 1000 / 54, MIN = .4;
+const governor = {
+  scale: 1,
+  ceil: 1,
+  avg: 0,
+  calm: 0,
+  cool: 0,
+  subs: new Set(),
+  /** Register a callback that re-sizes its canvas when the scale changes. Returns an unsubscribe. */
+  watch(fn) { this.subs.add(fn); return () => { this.subs.delete(fn); if (!this.subs.size) this.reset(); }; },
+  reset() { this.avg = 0; this.calm = 0; this.cool = 0; },
+  set(s) { s = Math.max(MIN, Math.min(1, s)); if (Math.abs(s - this.scale) < .01) return; this.scale = s; this.cool = 40; this.subs.forEach(f => f()); },
+  sample(dt) {
+    if (!this.subs.size) return;
+    this.avg = this.avg ? this.avg + (dt - this.avg) * .08 : dt;
+    this.ceil = Math.min(1, this.ceil + .0004);                       // a past ceiling lifts over ~15 s
+    if (this.cool > 0) { this.cool--; return; }
+    if (this.avg > SLOW && this.scale > MIN) { this.ceil = Math.max(MIN, this.scale * .95); this.calm = 0; this.set(this.scale * .8); }
+    else if (this.avg < FAST && this.scale < this.ceil) { if (++this.calm > 90) { this.calm = 0; this.set(Math.min(this.ceil, this.scale * 1.12)); } }
+    else this.calm = 0;
+  },
+};
+return { pacer, governor };
+})();
+
+const __core_canvas_loop = (() => {
+const { pacer } = __core_frame_budget;
+/* canvasLoop — the 2D-canvas counterpart of shaderCanvas. Sizes a canvas to
+   the element, tracks the pointer, pauses off-screen and in hidden tabs, and
+   draws one still frame for reduced motion.
+
+   canvasLoop(el, {
+     resize(ctx, W, H, dpr) {},          // canvas pixels
+     draw(ctx, t, mouse) {},             // t in seconds; mouse { x, y, on } in canvas pixels
+     fps: 60,
+   })  returns { canvas, destroy() }                                         */
+
+
+function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  el.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  const mouse = { x: 0, y: 0, on: false };
+  let t = reduced ? stillTime : 0, last = 0, running = false, raf = 0, visible = true;
+
+  const doResize = () => {
+    canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
+    resize?.(ctx, canvas.width, canvas.height, dpr); draw(ctx, t, mouse);
+  };
+  const pace = pacer(fps);
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    if (!pace(now)) return;
+    t += Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+    draw(ctx, t, mouse);
+  };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  // Tracked on the window and tested against the element's box, so content on top never blocks it.
+  const onMove = e => {
+    if (!visible) return;
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { mouse.on = false; return; }
+    mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true;
+  };
+  const onOut = e => { if (!e.relatedTarget) mouse.on = false; };
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
+  const ro = new ResizeObserver(doResize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  doResize(); start();
+  return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+    removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut); canvas.remove(); } };
+}
+return { canvasLoop };
+})();
+
+const __core_util = (() => {
+/* Shared helpers for the effects. */
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+/** One easing language for the library: things arrive fast and settle soft. */
+const EASE = {
+  arrive: "cubic-bezier(.16, 1, .3, 1)",   // like power4.out / expo.out
+  wipe: "cubic-bezier(.65, 0, .35, 1)",    // like power3.inOut
+  exit: "cubic-bezier(.4, 0, 1, 1)",
+};
+
+/** Call fn when el scrolls into view (once by default). Returns a disconnect function. */
+// Default: fire when the element's top passes 88% of the viewport height. (A percentage threshold would
+// never fire for elements taller than a few screens, such as a long list on a phone.)
+function inView(el, fn, { threshold = 0, rootMargin = "0px 0px -12% 0px", once = true } = {}) {
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    fn(e.target); if (once) io.unobserve(e.target);
+  }), { threshold, rootMargin });
+  io.observe(el);
+  return () => io.disconnect();
+}
+
+/** Run update() at most once per frame while the page scrolls or resizes, but only while el is within
+    `margin` of the viewport, so the layout reads inside update() cost nothing while el is far away.
+    It runs once more as el leaves, so a fast fling still lands on the exact end state.
+    Returns a function that stops it. */
+function onScrollFrame(el, update, { margin = "100px 0px" } = {}) {
+  let raf = 0, near = false;
+  const run = () => { raf = 0; update(); };
+  const on = () => { if (near && !raf) raf = requestAnimationFrame(run); };
+  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; near ? on() : update(); }, { rootMargin: margin });
+  io.observe(el);
+  addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+  update();
+  return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", on); removeEventListener("resize", on); };
+}
+
+/** Split an element's text into spans (chars, words or lines). Keeps the text readable to screen readers. */
+function split(el, by = "chars") {
+  if (el.dataset.splitDone) return [...el.querySelectorAll(".mx-unit")];
+  const text = el.textContent.trim().replace(/\s+/g, " ");
+  el.setAttribute("aria-label", text);
+  el.textContent = "";
+  const words = text.split(" ");
+  const units = [];
+  words.forEach((w, wi) => {
+    const word = document.createElement("span");
+    word.className = "mx-word"; word.setAttribute("aria-hidden", "true");
+    word.style.cssText = "display:inline-block;white-space:nowrap";
+    if (by === "chars") {
+      [...w].forEach(ch => {
+        const mask = document.createElement("span"); mask.style.cssText = "display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em";
+        const u = document.createElement("span"); u.className = "mx-unit"; u.textContent = ch; u.style.display = "inline-block";
+        mask.append(u); word.append(mask); units.push(u);
+      });
+    } else {
+      word.textContent = w; word.classList.add("mx-unit"); units.push(word);
+    }
+    el.append(word);
+    if (wi < words.length - 1) el.append(" ");
+  });
+  if (by === "lines") {
+    // Group words by their rendered line, then wrap each line in a mask.
+    const lines = [];
+    units.forEach(u => { const top = u.offsetTop; const last = lines[lines.length - 1];
+      if (!last || Math.abs(last.top - top) > 2) lines.push({ top, words: [u] }); else last.words.push(u); });
+    el.textContent = "";
+    const out = lines.map(l => {
+      const mask = document.createElement("span"); mask.style.cssText = "display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em"; mask.setAttribute("aria-hidden", "true");
+      const inner = document.createElement("span"); inner.className = "mx-unit"; inner.style.display = "block";
+      inner.textContent = l.words.map(w => w.textContent).join(" ");
+      mask.append(inner); el.append(mask); return inner;
+    });
+    el.dataset.splitDone = "1"; return out;
+  }
+  el.dataset.splitDone = "1";
+  return units;
+}
+return { reduced, finePointer, EASE, inView, onScrollFrame, split };
+})();
+
+const __backgrounds_fireworks = (() => {
+const { canvasLoop } = __core_canvas_loop;
+const { reduced } = __core_util;
+/* Fireworks — rockets climb, burst into peonies, rings and drooping willows,
+   and the sparks fall and fade through their own smoke trails. Shells aim
+   toward the cursor while it is over the sky; a click launches one right
+   there. (canvas 2D)
+
+   fireworks(el, { sky: ["#05060F", "#1A1030"], colors: ["#EE4B2B", "#FFD27A", "#7A5CFF", "#3CFFB0"], rate: 1 })   */
+
+
+
+function fireworks(el, { sky = ["#05060F", "#1A1030"], colors = ["#EE4B2B", "#FFD27A", "#7A5CFF", "#3CFFB0", "#FF71CE"], rate = 1, gravity = 1, trail = .22 } = {}) {
+  const rockets = [], sparks = [], MAX = 2200;
+  let W = 1, H = 1, dpr = 1, grad = null, lastT = 0, wait = .4, mouse = null, primed = false;
+  const pick = () => colors[Math.random() * colors.length | 0];
+
+  const launch = (tx, ty) => {
+    const x = tx ?? W * (.15 + Math.random() * .7), y = ty ?? H * (.18 + Math.random() * .3);
+    const sx = x + (Math.random() - .5) * W * .15, rise = Math.max(20 * dpr, H - y), g = 260 * dpr;
+    const T = Math.sqrt(2 * rise / g);                     // time to the top of the arc, which is the burst point
+    rockets.push({ x: sx, y: H, px: sx, py: H, vx: (x - sx) / T, vy: -Math.sqrt(2 * g * rise), ty: y, c: pick() });
+  };
+  const burst = r => {
+    const kind = Math.random(), c = r.c, c2 = Math.random() < .35 ? pick() : c;
+    const n = Math.min(MAX - sparks.length, kind < .2 ? 60 : 110);
+    const power = (110 + Math.random() * 90) * dpr;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.2832;
+      let v = kind < .2 ? power : power * Math.cbrt(Math.random());   // ring: all at one speed; peony: filled sphere
+      const willow = kind > .8;
+      sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: willow ? 2.6 + Math.random() : 1.2 + Math.random() * .8, drag: willow ? 1.6 : 2.4, c: i % 3 ? c : c2, w: willow ? 1.3 : 1.8 });
+    }
+  };
+  const step = dt => {
+    wait -= dt * rate;
+    if (wait <= 0) { wait = .45 + Math.random() * 1.1; launch(mouse ? mouse.x + (Math.random() - .5) * W * .12 : undefined, mouse ? Math.max(H * .12, mouse.y) : undefined); }
+    const g = 90 * dpr * gravity;
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i]; r.px = r.x; r.py = r.y;
+      r.vy += 260 * dpr * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+      if (r.y <= r.ty || r.vy >= 0) { burst(r); rockets.splice(i, 1); }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.px = s.x; s.py = s.y;
+      const k = Math.exp(-s.drag * dt); s.vx *= k; s.vy = s.vy * k + g * .55 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life += dt;
+      if (s.life > s.max) sparks.splice(i, 1);
+    }
+  };
+
+  const loop = canvasLoop(el, {
+    resize(ctx, w, h, d) {
+      W = w; H = h; dpr = d;
+      grad = ctx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, sky[0]); grad.addColorStop(1, sky[1]);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    },
+    draw(ctx, t, m) {
+      mouse = m.on ? m : null;
+      let dt = t > lastT ? Math.min(.033, t - lastT) : 0; lastT = t;
+      if (!primed && reduced()) { primed = true; for (let i = 0; i < 4; i++) launch(); for (let i = 0; i < 80; i++) step(1 / 60); dt = 0; }
+      if (dt) step(dt);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = dt ? trail : 1; ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);   // the old frame fades: that is the smoke trail
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+      for (const r of rockets) { ctx.strokeStyle = "#FFE9C2"; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(r.px, r.py + 6 * dpr); ctx.lineTo(r.x, r.y); ctx.stroke(); }
+      for (const s of sparks) {
+        const f = 1 - s.life / s.max;
+        ctx.globalAlpha = f * f * (s.life < .08 ? 1 : .9 + .1 * Math.sin(s.life * 40));
+        ctx.strokeStyle = s.c; ctx.lineWidth = s.w * dpr * (.5 + f * .7);
+        ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    },
+  });
+  // A click launches a shell to that spot. Tested against the box, so content on top still works.
+  const onDown = e => {
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom || reduced()) return;
+    launch((e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr);
+  };
+  addEventListener("pointerdown", onDown, { passive: true });
+  return { canvas: loop.canvas, destroy() { removeEventListener("pointerdown", onDown); loop.destroy(); } };
+}
+return { fireworks };
+})();
+
+const { fireworks } = __backgrounds_fireworks;
+
+const stage = document.getElementById("stage");
+(el => fireworks(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>

@@ -8,12 +8,19 @@
    GPU context (phones drop them under memory pressure): the canvas fades
    out to the element's CSS background and rebuilds if the context returns.
 
+   Frame budget: it draws at most `fps` times a second, evenly paced on fast
+   screens, and with `adaptive` (the default) it joins a page-wide governor
+   that lowers every shader's render resolution while frames run slow and
+   raises it again when there is headroom (see frame-budget.js).
+
    Uniforms always available to the shader:
      uniform float uTime;   // seconds
      uniform vec2  uRes;    // canvas size in pixels
      uniform vec2  uMouse;  // pointer, 0..1, eased (0.5, 0.5 when idle)
      uniform float uHover;  // 0..1, eases to 1 while the pointer is over
    ================================================================== */
+
+import { pacer, governor } from "./frame-budget.js";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -22,7 +29,7 @@ export const hexToRgb = hex => {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
 
-export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerArea, stillTime = 4 } = {}) {
+export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, pointerArea, stillTime = 4, fps = 60, adaptive = true } = {}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
 
@@ -53,10 +60,10 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
 
   let w = 1, h = 1;
   const resize = () => {
-    const r = Math.min(devicePixelRatio || 1, dpr);
-    w = Math.max(1, Math.round(el.clientWidth * r)); h = Math.max(1, Math.round(el.clientHeight * r));
-    canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h);
-    if (!running) draw();
+    const r = Math.min(devicePixelRatio || 1, dpr) * (adaptive ? governor.scale : 1);
+    const nw = Math.max(1, Math.round(el.clientWidth * r)), nh = Math.max(1, Math.round(el.clientHeight * r));
+    if (nw !== w || nh !== h) { w = nw; h = nh; canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    draw();                                             // a resize clears the canvas: refill it in the same frame
   };
 
   let time = reduced ? stillTime : 0, hover = 0, hoverT = 0, shown = false;
@@ -68,16 +75,18 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
     if (!shown) { shown = true; requestAnimationFrame(() => { canvas.style.opacity = "1"; }); }
   };
 
-  let running = false, raf = 0, prev = 0, visible = true;
+  let running = false, raf = 0, prev = 0, visible = true, unwatch = null;
+  const pace = pacer(fps);
   const frame = now => {
     raf = requestAnimationFrame(frame);
+    if (!pace(now)) return;
     const dt = Math.min((now - (prev || now)) / 1000, .05); prev = now;
     time += dt * speed;
     m[0] += (mT[0] - m[0]) * .06; m[1] += (mT[1] - m[1]) * .06; hover += (hoverT - hover) * .06;
     draw();
   };
-  const start = () => { if (!ready || running || reduced || !visible || document.hidden) return; running = true; prev = 0; raf = requestAnimationFrame(frame); };
-  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const start = () => { if (!ready || running || reduced || !visible || document.hidden) return; running = true; prev = 0; raf = requestAnimationFrame(frame); if (adaptive) unwatch = governor.watch(resize); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); unwatch?.(); unwatch = null; };
 
   const finish = () => {
     if (dead || gl.isContextLost()) return;

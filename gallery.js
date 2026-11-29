@@ -46,6 +46,24 @@ import { spiralGalaxy } from "./src/backgrounds/spiral-galaxy.js";
 import { cloudSky } from "./src/backgrounds/cloud-sky.js";
 import { inkBloom } from "./src/backgrounds/ink-bloom.js";
 import { circuit } from "./src/backgrounds/circuit.js";
+import { lava } from "./src/backgrounds/lava.js";
+import { marble } from "./src/backgrounds/marble.js";
+import { dunes } from "./src/backgrounds/dunes.js";
+import { truchet } from "./src/backgrounds/truchet.js";
+import { sunburst } from "./src/backgrounds/sunburst.js";
+import { codeRain } from "./src/backgrounds/code-rain.js";
+import { snowfall } from "./src/backgrounds/snowfall.js";
+import { pixelGrid } from "./src/backgrounds/pixel-grid.js";
+import { opArt } from "./src/backgrounds/op-art.js";
+import { julia } from "./src/backgrounds/julia.js";
+import { hexPulse } from "./src/backgrounds/hex-pulse.js";
+import { chladni } from "./src/backgrounds/chladni.js";
+import { radar } from "./src/backgrounds/radar.js";
+import { murmuration } from "./src/backgrounds/murmuration.js";
+import { fireworks } from "./src/backgrounds/fireworks.js";
+import { warpGrid } from "./src/backgrounds/warp-grid.js";
+import { harmonograph } from "./src/backgrounds/harmonograph.js";
+import { isoCity } from "./src/backgrounds/iso-city.js";
 import { preloader } from "./src/loaders/preloader.js";
 import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
@@ -104,6 +122,29 @@ import { flipCard } from "./src/effects/flip-card.js";
 import { borderBeam } from "./src/effects/border-beam.js";
 import { columnParallax } from "./src/effects/column-parallax.js";
 import { tileReveal } from "./src/effects/tile-reveal.js";
+import { scrollSteps } from "./src/effects/scroll-steps.js";
+import { circleText } from "./src/effects/circle-text.js";
+import { magnifier } from "./src/effects/magnifier.js";
+import { menuOverlay } from "./src/effects/menu-overlay.js";
+import { backToTop } from "./src/effects/back-to-top.js";
+import { timeline } from "./src/effects/timeline.js";
+import { echoText } from "./src/effects/echo-text.js";
+import { fallText } from "./src/effects/fall-text.js";
+import { stickers } from "./src/effects/stickers.js";
+import { squiggleLink } from "./src/effects/squiggle-link.js";
+import { wordCube } from "./src/effects/word-cube.js";
+import { toastStack } from "./src/effects/toast-stack.js";
+import { cardExpand } from "./src/effects/card-expand.js";
+import { morphPill } from "./src/effects/morph-pill.js";
+import { holdButton } from "./src/effects/hold-button.js";
+import { reorderList } from "./src/effects/reorder-list.js";
+import { checkList } from "./src/effects/check-list.js";
+import { chatBubbles } from "./src/effects/chat-bubbles.js";
+import { blobMorph } from "./src/effects/blob-morph.js";
+import { eyes } from "./src/effects/eyes.js";
+import { submitButton } from "./src/effects/submit-button.js";
+import { smartNav } from "./src/effects/smart-nav.js";
+import { glideTooltip } from "./src/effects/glide-tooltip.js";
 import { PALETTES } from "./src/palettes/palettes.js";
 import { MODELS, harmony, scale, rolePalette, contrast, grade, toCSS } from "./src/palettes/color.js";
 import { PAIRINGS, pairingCSS } from "./src/fonts/pairings.js";
@@ -155,10 +196,46 @@ const BACKGROUNDS = [
   { name: "Cloud Sky", desc: "Soft clouds drift across a bright sky, silver on the sun side and blue-grey underneath. Calm and friendly.", run: el => cloudSky(el), code: `cloudSky(el, { cover: .5 })` },
   { name: "Ink Bloom", desc: "Drops of ink bloom in feathery tendrils on paper-white, then fade as new ones land. Hover to drop ink at the cursor.", run: el => inkBloom(el), code: `inkBloom(el, { ink: "#1B1F3B", accent: "#EE4B2B" })` },
   { name: "Circuit", desc: "Fine circuit traces with pulses of light racing along them; pads flash on arrival. Pulses fire from traces near the cursor.", run: el => circuit(el), code: `circuit(el, { pulse: "#EE4B2B", grid: 22 })` },
+  { name: "Lava", desc: "A slow river of magma under a cooling crust: dark plates drift and crack, and the seams glow orange to white-hot. The cursor heats the crust.", run: el => lava(el), code: `lava(el, { hot: "#FF4A12", core: "#FFE08A", scale: 2.4 })` },
+  { name: "Marble", desc: "Polished stone with veins that swirl very slowly, and threads of gold catching a moving light. The cursor stirs the stone.", run: el => marble(el), code: `marble(el, { stone: "#EEEAE3", gold: "#C9A35B" })` },
+  { name: "Sand Dunes", desc: "Rows of dunes rolling past under a warm sky; each crest splits a sunlit face from a shadowed one, with wind ripples up close and haze far off. The cursor adds parallax.", run: el => dunes(el), code: `dunes(el, { light: "#F2B27A", shade: "#9A4E35" })` },
+  { name: "Truchet", desc: "Quarter-circle tiles join into endless winding paths; tiles keep turning, so the maze re-routes itself as a colour wave passes. Tiles under the cursor spin.", run: el => truchet(el), code: `truchet(el, { accent: "#EE4B2B", tiles: 9 })` },
+  { name: "Sunburst", desc: "Retro rays turning around a glowing sun, with a spiral twist and a little print grain. The cursor moves the centre.", run: el => sunburst(el, { twist: .5 }), code: `sunburst(el, { rays: 24, twist: .5 })` },
+  { name: "Code Rain", desc: "Columns of glyphs falling at their own speeds, bright heads and fading tails, flickering as they fall. Columns near the cursor speed up and turn red.", run: el => codeRain(el), code: `codeRain(el, { color: "#3CFF8F", accent: "#EE4B2B", chars: "01" })` },
+  { name: "Snowfall", desc: "Flakes at three depths drifting down a night sky; near ones blur into soft bokeh. The cursor sets the wind.", run: el => snowfall(el), code: `snowfall(el, { sky: ["#0B1426", "#2B3C5E"], count: 220 })` },
+  { name: "Pixel Grid", desc: "A field of small squares breathing in a slow wave, with cells sparkling at random. The cursor lights the squares it passes and leaves a cooling trail.", run: el => pixelGrid(el), code: `pixelGrid(el, { on: "#EE4B2B", cell: 16, gap: 3 })` },
+  { name: "Op Art", desc: "Bold black and white bands bent by slow invisible lenses, so the page seems to bulge and breathe; the bulges warm to red. The cursor is a third lens.", run: el => opArt(el), code: `opArt(el, { ink: "#0E0E0E", paper: "#F2F0EB", bands: 16 })` },
+  { name: "Julia Set", desc: "A fractal that never holds still: spirals, sea-horse tails and lightning branches grow and melt into each other as colour flows out through the bands. The cursor nudges its seed.", run: el => julia(el), code: `julia(el, { colors: ["#0B0614", "#EE4B2B", "#FFD27A"], zoom: 1 })` },
+  { name: "Hex Pulse", desc: "A honeycomb with slow waves of light rolling across it and single cells flickering on. Cells under the cursor glow, then cool off.", run: el => hexPulse(el), code: `hexPulse(el, { accent: "#EE4B2B", size: 9 })` },
+  { name: "Chladni", desc: "Sand on a vibrating plate: when the tone changes the grains shiver loose and gather along new still lines, drawing one symmetric figure after another. Touch the plate to send a ripple.", run: el => chladni(el), code: `chladni(el, { plate: "#16130F", sand: "#F2D9A6" })` },
+  { name: "Radar", desc: "A sweeping beam with a phosphor afterglow over range rings; blips flare as it passes, then fade. The cursor is a contact it picks up in red.", run: el => radar(el), code: `radar(el, { line: "#2BFF88", contact: "#EE4B2B", rpm: 11 })` },
+  { name: "Murmuration", desc: "A flock of starlings at dusk. Each bird only follows its neighbours, and the flock pours and folds across the sky as one. The cursor is a hawk: they split around it.", run: el => murmuration(el), code: `murmuration(el, { sky: ["#F6C49A", "#5B4A7A"], count: 420 })` },
+  { name: "Fireworks", desc: "Rockets climb and burst into peonies, rings and drooping willows that fall through their own smoke. Shells aim toward the cursor; click to launch one right there.", run: el => fireworks(el), code: `fireworks(el, { colors: ["#EE4B2B", "#FFD27A", "#7A5CFF"], rate: 1 })` },
+  { name: "Warp Grid", desc: "Grid lines bent by wandering gravity wells, like a spacetime diagram. The mesh is on springs, so it wobbles before it settles; the cursor is a heavy well.", run: el => warpGrid(el), code: `warpGrid(el, { accent: "#EE4B2B", gap: 34, pull: 1 })` },
+  { name: "Harmonograph", desc: "A pen on swinging pendulums draws looping figures in light that slowly wind down, fade, and give way to the next. The cursor detunes the pendulums.", run: el => harmonograph(el), code: `harmonograph(el, { colors: ["#EE4B2B", "#FFD27A"], decay: 1 })` },
+  { name: "Iso City", desc: "An isometric field of blocks rising and falling in slow waves, like a city breathing; tall ones warm to red. Blocks under the cursor lift up.", run: el => isoCity(el), code: `isoCity(el, { accent: "#EE4B2B", tile: 64 })` },
 ];
 
 /* ---------- Background cards ---------- */
 const grid = document.getElementById("bgGrid");
+// Most backgrounds are WebGL shaders. If the browser has WebGL off, say so once instead of showing blank cards.
+if (!document.createElement("canvas").getContext("webgl")) {
+  const note = document.createElement("p"); note.className = "gl-note"; note.setAttribute("role", "note");
+  note.innerHTML = "<b>WebGL is switched off in this browser</b>, so most backgrounds can't draw. In Chrome or Edge, turn on <b>Settings → System → Use graphics acceleration when available</b> and relaunch; <code>chrome://gpu</code> should then list WebGL as hardware accelerated. The canvas backgrounds (Flow Field, Constellation, Code Rain, Snowfall and others) still work.";
+  grid.before(note);
+}
+/* Backgrounds mount one at a time, a few frames apart, cards on screen first. Each one creates a WebGL context and
+   compiles a shader; starting a whole row in one frame (a fast scroll, a jump from the nav) froze the page. */
+const queue = new Map();             // card element -> mount job
+let pumping = false;
+const pump = () => {
+  if (!queue.size) { pumping = false; return; }
+  const vh = innerHeight, all = [...queue.keys()];
+  const next = all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; }) || all[0];
+  const job = queue.get(next); queue.delete(next); job();
+  setTimeout(() => requestAnimationFrame(pump), 60);
+};
+const enqueue = (el, job) => { queue.set(el, job); if (!pumping) { pumping = true; requestAnimationFrame(pump); } };
 BACKGROUNDS.forEach((b, i) => {
   const card = document.createElement("article");
   card.className = "card";
@@ -171,8 +248,8 @@ BACKGROUNDS.forEach((b, i) => {
   let fx = null;
   // Mount while visible, destroy when far away: keeps live WebGL contexts low.
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !fx) fx = b.run(stage);
-    else if (!e.isIntersecting && fx) { fx.destroy(); fx = null; }
+    if (e.isIntersecting) { if (!fx) enqueue(stage, () => { fx = b.run(stage); }); }
+    else { queue.delete(stage); if (fx) { fx.destroy(); fx = null; } }
   }, { rootMargin: "200px 0px" }).observe(stage);
   card.querySelector(".open").addEventListener("click", () => openFull(i));
 });
@@ -259,8 +336,41 @@ const FX = {
   flipCard: () => { flipCard(demo("flipCard").querySelectorAll(".flip")); },
   borderBeam: () => { borderBeam(demo("borderBeam").querySelectorAll(".beam-card")); },
   columnParallax: () => { columnParallax(demo("columnParallax"), { distance: 160 }); },
+  scrollSteps: () => { scrollSteps(demo("scrollSteps")); },
+  circleText: () => { circleText(demo("circleText"), { speed: 16 }); },
+  magnifier: () => { magnifier(demo("magnifier"), { zoom: 2.6 }); },
+  menuOverlay: () => { const card = document.querySelector('[data-fx="menuOverlay"]'), panel = card.querySelector(".menu-panel"); menuOverlay(card.querySelector(".menu-btn"), panel); panel.addEventListener("click", e => e.preventDefault()); },
+  backToTop: () => { backToTop(demo("backToTop"), { show: 0 }); },
+  timeline: () => { timeline(demo("timeline"), { color: "#EE4B2B" }); },
+  echoText: () => { echoText(demo("echoText")); },
+  fallText: () => { handles.fallText = fallText(demo("fallText")); },
+  stickers: () => { stickers(demo("stickers")); },
+  squiggleLink: () => { const nav = demo("squiggleLink"); squiggleLink(nav.querySelectorAll("a"), { color: "#EE4B2B" }); nav.addEventListener("click", e => e.preventDefault()); },
+  wordCube: () => { wordCube(demo("wordCube")); },
+  toastStack: () => { const t = toastStack(demo("toastStack"), { max: 3 }), msgs = [["Saved", "Your changes are live."], ["Invite sent", "Sam will get an email."], ["Uploaded", "3 photos added to Trips."], ["Copied", "Link copied to the clipboard."]]; let n = 0; document.querySelector('[data-fx="toastStack"] .toast-btn').addEventListener("click", () => { const [title, text] = msgs[n++ % msgs.length]; t.push(text, { title }); }); },
+  morphPill: () => { const card = document.querySelector('[data-fx="morphPill"]'), pill = morphPill(demo("morphPill"), { states: { idle: '<span class="pill-dot"></span>', call: '<span class="pill-row"><b class="pill-av">AK</b><span>Incoming call</span><i class="pill-no">&#10005;</i><i class="pill-ok">&#10003;</i></span>', timer: '<span class="pill-row"><span class="pill-ring"></span><b class="pill-num">04:59</b></span>', music: '<span class="pill-music"><b class="pill-art"></b><span class="pill-song"><b>Midnight Drive</b><small>Neon Waves</small></span><span class="pill-bars"><i></i><i></i><i></i><i></i></span></span>' } }); card.querySelectorAll("[data-pill]").forEach(b => b.addEventListener("click", () => { pill.set(b.dataset.pill); card.querySelectorAll("[data-pill]").forEach(x => x.classList.toggle("on", x === b)); })); },
+  cardExpand: () => { cardExpand(demo("cardExpand")); },
+  holdButton: () => { holdButton(demo("holdButton"), { duration: 1400, resetAfter: 2200, doneLabel: "Deleted" }); },
+  submitButton: () => { let n = 0; submitButton(demo("submitButton"), { success: "Sent", error: "Failed, try again", action: () => new Promise((ok, no) => setTimeout(++n % 3 ? ok : no, 1400)) }); },
+  reorderList: () => { reorderList(demo("reorderList")); },
+  checkList: () => { checkList(demo("checkList"), { color: "#EE4B2B" }); },
+  chatBubbles: () => { handles.chatBubbles = chatBubbles(demo("chatBubbles"), { messages: [{ from: "them", text: "Is the new site live yet?" }, { from: "me", text: "Going up tonight" }, { from: "them", text: "Does the background still follow the cursor?" }, { from: "me", text: "It does, and it pauses off-screen now." }, { from: "them", text: "Perfect. Ship it." }] }); },
+  smartNav: () => { const phone = demo("smartNav"); smartNav(phone.querySelector(".sn-bar"), { scroller: phone, offset: 40 }); },
+  glideTooltip: () => { const bar = demo("glideTooltip"); glideTooltip(bar.querySelectorAll("[data-tip]"), { container: bar.parentElement }); },
+  blobMorph: () => { blobMorph(demo("blobMorph")); },
+  eyes: () => { eyes(demo("eyes")); },
 };
-Object.values(FX).forEach(setup => setup());
+/* Each demo is set up only as its card comes within a screen or so, not all ~70 on first load. Effects that
+   work page-wide, or that change the page's height (pinned sections), start at once so nothing jumps. */
+const EAGER = new Set(["cursor", "scrollProgress", "horizontalScroll", "scrollZoom", "stackCards", "scrollSteps"]);
+const lazyFx = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  lazyFx.unobserve(e.target); FX[e.target.dataset.fx]();
+}), { rootMargin: "1200px 0px" });
+Object.entries(FX).forEach(([key, setup]) => {
+  const card = document.querySelector(`.fx[data-fx="${key}"]`);
+  if (EAGER.has(key) || !card) setup(); else lazyFx.observe(card);
+});
 document.querySelectorAll(".fx").forEach(card => {
   card.querySelector(".replay")?.addEventListener("click", () => handles[card.dataset.fx]?.play());
 });
@@ -269,7 +379,8 @@ document.querySelectorAll(".fx").forEach(card => {
 /* Loaders and transitions, played on demand */
 document.querySelectorAll("[data-loader]").forEach(b => b.addEventListener("click", () =>
   preloader({ style: b.dataset.loader, label: "Yuvaraj Kapaka", once: false, minTime: 1600 })));
-const transitions = Object.fromEntries(["wipe", "circle", "stack"].map(s => [s, pageTransition({ style: s, intercept: false, color: s === "stack" ? "#0E0E0E" : "#EE4B2B", accent: "#EE4B2B" })]));
+const PT_COLOR = { stack: "#0E0E0E", blinds: "#F2F0EB" };
+const transitions = Object.fromEntries(["wipe", "circle", "stack", "blinds", "pixels", "curve", "doors", "slices", "diamond"].map(s => [s, pageTransition({ style: s, intercept: false, color: PT_COLOR[s] || "#EE4B2B", accent: "#EE4B2B" })]));
 document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", async e => {
   const t = transitions[b.dataset.pt];
   await t.cover(e.clientX, e.clientY);

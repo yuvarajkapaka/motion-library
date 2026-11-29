@@ -1,0 +1,10 @@
+/* Ube (light): Purple yam, cream and a honey gold. Soft, sweet, distinctive.
+   Text 15.7:1, muted 6.2:1, accent 6.1:1 on the background. */
+:root {
+  --bg: #F7F2FA;
+  --surface: #EADDF2;
+  --ink: #24142E;
+  --muted: #665373;
+  --accent: #7B3FA8;
+  --accent2: #A86A00;
+}

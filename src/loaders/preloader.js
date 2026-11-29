@@ -2,6 +2,8 @@
      "counter": a big 0→100 counter and a progress line; the cover lifts off like a curtain
      "split":   your name or logo in the centre; the cover splits into two panels that part
      "stroke":  an SVG mark draws itself, then the cover fades and shrinks away
+     "bars":    the cover is a row of columns; the label rises, then the columns lift away one by one
+     "fill":    your label in outline fills with the accent from the bottom up, then the cover slides up
    It follows the real page load (fonts + images) but never shows for more than
    `maxWait` ms, and only once per browser session by default.
 
@@ -39,6 +41,28 @@ export function preloader({ style = "counter", label = "", color = "#0E0E0E", in
     progressTo = p => { path.style.strokeDashoffset = 1 - p; };
     path.style.transition = "stroke-dashoffset .5s cubic-bezier(.16,1,.3,1)";
     finish = async () => { await root.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 700, easing: EASE.wipe, fill: "forwards" }).finished; };
+  } else if (style === "bars") {
+    const N = 7;
+    root.innerHTML = `<div data-cols style="position:absolute;inset:0;display:flex">${Array.from({ length: N }, () => `<i style="flex:1;margin-right:-1px;background:${color}"></i>`).join("")}</div>
+      <div data-l style="position:relative;place-self:center;display:grid;justify-items:center;gap:16px"><span style="font:800 clamp(28px,5vw,64px)/1 system-ui;letter-spacing:-.02em;overflow:hidden"><span style="display:inline-block">${label || "Loading"}</span></span>
+      <span style="width:min(220px,50vw);height:2px;background:rgba(255,255,255,.15)"><i data-bar style="display:block;height:100%;background:${accent};transform:scaleX(0);transform-origin:left"></i></span></div>`;
+    const bar = root.querySelector("[data-bar]");
+    root.querySelector("[data-l] span span").animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 900, easing: EASE.arrive });
+    progressTo = p => { bar.style.transform = `scaleX(${p})`; };
+    finish = async () => {
+      root.querySelector("[data-l]").animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-12px)" }], { duration: 300, fill: "forwards" });
+      const cols = [...root.querySelectorAll("[data-cols] i")];
+      await Promise.all(cols.map((c, i) => c.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 800, delay: 120 + i * 60, easing: EASE.wipe, fill: "forwards" }).finished));
+    };
+  } else if (style === "fill") {
+    root.style.background = color;
+    const word = label || "Loading";
+    root.innerHTML = `<div style="position:relative;place-self:center;font:900 clamp(48px,11vw,170px)/1 system-ui;letter-spacing:-.03em;white-space:nowrap">
+      <span style="color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.35)">${word}</span>
+      <span data-f style="position:absolute;inset:0;color:${accent};clip-path:inset(100% 0 0 0)">${word}</span></div>`;
+    const f = root.querySelector("[data-f]");
+    progressTo = p => { f.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`; };
+    finish = async () => { await root.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 1000, delay: 150, easing: EASE.wipe, fill: "forwards" }).finished; };
   } else {
     root.style.background = color; root.style.alignContent = "end"; root.style.padding = "clamp(16px,3vw,44px)";
     root.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end"><span style="font:500 13px system-ui;opacity:.7">${label}</span>

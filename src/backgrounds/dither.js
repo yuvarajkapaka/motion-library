@@ -8,7 +8,7 @@ import { shaderCanvas, NOISE } from "../core/shader-canvas.js";
 export function dither(el, { ink = "#0E0E0E", paper = "#EE4B2B", pixel = 3, speed = 1, contrast = 1 } = {}) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   return shaderCanvas(el, {
-    speed, dpr: 2,
+    speed, dpr: 2, adaptive: false,   // pixel-sized pattern: keep it exact
     uniforms: { uInk: ink, uPaper: paper, uPx: pixel * dpr, uC: contrast },
     frag: `
 uniform vec3 uInk, uPaper; uniform float uPx, uC;

@@ -21,6 +21,21 @@ export function inView(el, fn, { threshold = 0, rootMargin = "0px 0px -12% 0px",
   return () => io.disconnect();
 }
 
+/** Run update() at most once per frame while the page scrolls or resizes, but only while el is within
+    `margin` of the viewport, so the layout reads inside update() cost nothing while el is far away.
+    It runs once more as el leaves, so a fast fling still lands on the exact end state.
+    Returns a function that stops it. */
+export function onScrollFrame(el, update, { margin = "100px 0px" } = {}) {
+  let raf = 0, near = false;
+  const run = () => { raf = 0; update(); };
+  const on = () => { if (near && !raf) raf = requestAnimationFrame(run); };
+  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; near ? on() : update(); }, { rootMargin: margin });
+  io.observe(el);
+  addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+  update();
+  return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", on); removeEventListener("resize", on); };
+}
+
 /** Split an element's text into spans (chars, words or lines). Keeps the text readable to screen readers. */
 export function split(el, by = "chars") {
   if (el.dataset.splitDone) return [...el.querySelectorAll(".mx-unit")];

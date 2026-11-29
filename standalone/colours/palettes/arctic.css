@@ -1,0 +1,10 @@
+/* Arctic (light): Ice white, glacier blue and a signal red. Crisp, clinical.
+   Text 16.4:1, muted 5.9:1, accent 5.5:1 on the background. */
+:root {
+  --bg: #F5F9FC;
+  --surface: #E4EEF5;
+  --ink: #0D1B2A;
+  --muted: #4F6377;
+  --accent: #0069A8;
+  --accent2: #E04A42;
+}

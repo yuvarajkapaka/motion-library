@@ -1,0 +1,10 @@
+/* Espresso (dark): Coffee dark, crema and a pistachio note. Cosy.
+   Text 15.9:1, muted 7.1:1, accent 8.3:1 on the background. */
+:root {
+  --bg: #17120F;
+  --surface: #241C17;
+  --ink: #F4ECE4;
+  --muted: #AD9D8F;
+  --accent: #D9A26B;
+  --accent2: #8FB996;
+}

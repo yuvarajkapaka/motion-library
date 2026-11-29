@@ -1,0 +1,7 @@
+/* Hindi and English: Rozha One with Mukta. Bilingual Hindi sites; both faces cover Devanagari and Latin. */
+@import url("https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600&display=swap");
+
+:root {
+  --font-display: "Rozha One", Georgia, serif;
+  --font-text: "Mukta", system-ui, sans-serif;
+}

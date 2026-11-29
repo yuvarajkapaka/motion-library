@@ -4,7 +4,7 @@
 
    Markup: <section class="zoom"><div class="zoom-frame"><img …></div><h2 data-zoom-title>…</h2></section>
    scrollZoom(section, { frame: ".zoom-frame", length: 2.2, start: .32 })      */
-import { reduced } from "../core/util.js";
+import { reduced, onScrollFrame } from "../core/util.js";
 
 export function scrollZoom(section, { frame = ".zoom-frame", title = "[data-zoom-title]", length = 2.2, start = .32, radius = 18 } = {}) {
   const box = section.querySelector(frame), media = box.querySelector("img, video"), head = section.querySelector(title);
@@ -29,14 +29,10 @@ export function scrollZoom(section, { frame = ".zoom-frame", title = "[data-zoom
     if (head) { head.style.opacity = "1"; head.style.transform = "none"; }
     return { destroy() {} };
   }
-  let raf = 0;
   const update = () => {
-    raf = 0;
     const b = section.getBoundingClientRect(), total = b.height - innerHeight;
     set(Math.min(1, Math.max(0, -b.top / Math.max(1, total))));
   };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
-  update();
-  return { destroy() { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); } };
+  const stop = onScrollFrame(section, update);
+  return { destroy: stop };
 }

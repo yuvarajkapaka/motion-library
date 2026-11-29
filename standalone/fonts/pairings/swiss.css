@@ -1,0 +1,7 @@
+/* Swiss: Inter Tight with Inter. Product sites, dashboards, design systems. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..900&family=Inter:opsz,wght@14..32,400..600&display=swap");
+
+:root {
+  --font-display: "Inter Tight", system-ui, sans-serif;
+  --font-text: "Inter", system-ui, sans-serif;
+}

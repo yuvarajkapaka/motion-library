@@ -1,0 +1,7 @@
+/* Brutalist: Space Grotesk with Space Mono. Studios, zines, dev portfolios, raw and honest. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap");
+
+:root {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-text: "Space Mono", ui-monospace, monospace;
+}

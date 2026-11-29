@@ -1,0 +1,7 @@
+/* Bookish: EB Garamond with Libre Franklin. Authors, publishers, libraries, long essays. */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Libre+Franklin:wght@400..600&display=swap");
+
+:root {
+  --font-display: "EB Garamond", Garamond, serif;
+  --font-text: "Libre Franklin", system-ui, sans-serif;
+}

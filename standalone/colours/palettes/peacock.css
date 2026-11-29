@@ -1,0 +1,10 @@
+/* Peacock (dark): Deep teal, jade and old gold. Rich, botanical.
+   Text 15.8:1, muted 7.6:1, accent 8.3:1 on the background. */
+:root {
+  --bg: #071A1C;
+  --surface: #0E2A2D;
+  --ink: #E6F4F1;
+  --muted: #8DB0AC;
+  --accent: #1FC7A6;
+  --accent2: #E3B23C;
+}

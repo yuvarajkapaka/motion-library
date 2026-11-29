@@ -8,7 +8,7 @@ import { shaderCanvas, NOISE } from "../core/shader-canvas.js";
 export function dotWave(el, { dot = "#F2F0EB", bg = "#0E0E0E", accent = "#EE4B2B", gap = 18, speed = 1 } = {}) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   return shaderCanvas(el, {
-    speed, dpr: 2,
+    speed, dpr: 2, adaptive: false,   // pixel-sized pattern: keep it exact
     uniforms: { uDot: dot, uBg: bg, uAccent: accent, uGap: gap * dpr },
     frag: `
 uniform vec3 uDot, uBg, uAccent; uniform float uGap;

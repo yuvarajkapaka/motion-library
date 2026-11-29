@@ -1,0 +1,10 @@
+/* Oxblood (dark): Near-black with oxblood red and old ivory. Moody, luxurious.
+   Text 16.4:1, muted 7.3:1, accent 4.5:1 on the background. */
+:root {
+  --bg: #140A0B;
+  --surface: #221214;
+  --ink: #F4E9E6;
+  --muted: #B0999A;
+  --accent: #D9414B;
+  --accent2: #E8D5B0;
+}

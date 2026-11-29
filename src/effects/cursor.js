@@ -18,9 +18,13 @@ export function cursor({ color = "#EE4B2B", text = "#0E0E0E", size = 10, big = 9
   dot.append(label); document.body.append(dot);
 
   let x = -100, y = -100, tx = -100, ty = -100, raf = 0;
-  const loop = () => { x += (tx - x) * .2; y += (ty - y) * .2; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`; raf = requestAnimationFrame(loop); };
-  raf = requestAnimationFrame(loop);
-  const onMove = e => { tx = e.clientX; ty = e.clientY; };
+  // Runs only while the dot is catching up, then sleeps until the pointer moves again.
+  const loop = () => {
+    x += (tx - x) * .2; y += (ty - y) * .2;
+    if (Math.abs(tx - x) < .1 && Math.abs(ty - y) < .1) { x = tx; y = ty; raf = 0; } else raf = requestAnimationFrame(loop);
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
+  const onMove = e => { tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); };
   const onOver = e => {
     const t = e.target.closest("[data-cursor], a, button"); if (!t) return;
     const isBig = t.hasAttribute("data-cursor"), s = isBig ? big : size * 3.2;
@@ -28,6 +32,6 @@ export function cursor({ color = "#EE4B2B", text = "#0E0E0E", size = 10, big = 9
     label.textContent = isBig ? t.dataset.cursor : ""; label.style.opacity = isBig ? 1 : 0;
   };
   const onOut = e => { if (e.target.closest("[data-cursor], a, button")) { dot.style.width = dot.style.height = size + "px"; label.style.opacity = 0; } };
-  addEventListener("pointermove", onMove); document.addEventListener("pointerover", onOver); document.addEventListener("pointerout", onOut);
+  addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerover", onOver); document.addEventListener("pointerout", onOut);
   return { destroy() { cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); document.removeEventListener("pointerover", onOver); document.removeEventListener("pointerout", onOut); dot.remove(); } };
 }

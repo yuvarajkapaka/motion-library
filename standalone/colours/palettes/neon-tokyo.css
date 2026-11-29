@@ -1,0 +1,10 @@
+/* Neon Tokyo (dark): Ink-black night with hot pink and electric cyan.
+   Text 17.5:1, muted 6.7:1, accent 5.6:1 on the background. */
+:root {
+  --bg: #0A0A12;
+  --surface: #161626;
+  --ink: #F0F0FF;
+  --muted: #9494B4;
+  --accent: #FF2E88;
+  --accent2: #22E1FF;
+}

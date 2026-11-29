@@ -19,7 +19,7 @@
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Forty-five live backgrounds, fifty-six animation effects, preloaders, page transitions, sixteen colour palettes with a generator, and thirteen font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Sixty-three live backgrounds, eighty-one animation effects, five preloaders, nine page transitions, thirty-six colour palettes with a generator, and twenty-eight font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -360,6 +360,168 @@
         <div class="fx-stage fx-columns"><div class="demo-columns" data-demo><div><img src="assets/art-ocean-sunset.webp" alt=""><img src="assets/finova.webp" alt=""><img src="assets/art-nebula.webp" alt=""></div><div><img src="assets/art-event-horizon.webp" alt=""><img src="assets/dub-review.webp" alt=""><img src="assets/art-fluted-glass.webp" alt=""></div><div><img src="assets/art-glass-blobs.webp" alt=""><img src="assets/dukaan-studio.webp" alt=""><img src="assets/art-light-beams.webp" alt=""></div><div><img src="assets/art-neon-waves.webp" alt=""><img src="assets/campus-board.webp" alt=""><img src="assets/art-ocean-sunset.webp" alt=""></div></div></div>
         <div class="fx-info"><h3>Column Parallax</h3><p>Columns of images slide at different speeds and in opposite directions as you scroll, like posters on moving rails.</p><code>columnParallax(el, { distance: 160 })</code></div>
       </article>
+
+      <article class="fx fx-wide" data-fx="scrollSteps" id="newest-effects">
+        <div class="fx-stage fx-steps"><div class="demo-steps" data-demo>
+          <div class="steps-text">
+            <section data-step><b>01</b><h4>Pin the picture</h4><p>The frame column sticks while the words scroll past beside it.</p></section>
+            <section data-step><b>02</b><h4>Read a step</h4><p>Whichever step crosses the middle of the screen becomes the active one.</p></section>
+            <section data-step><b>03</b><h4>Swap the frame</h4><p>Its picture wipes up over the one before, like laying down a new print.</p></section>
+            <section data-step><b>04</b><h4>Scroll back</h4><p>The prints peel off again, in reverse.</p></section>
+          </div>
+          <div class="steps-frames"><div class="steps-sticky"><img data-frame src="assets/art-ocean-sunset.webp" alt="A sunset over the sea"><img data-frame src="assets/art-nebula.webp" alt="A glowing nebula"><img data-frame src="assets/art-fluted-glass.webp" alt="Colour seen through fluted glass"><img data-frame src="assets/art-event-horizon.webp" alt="A black hole"><i class="steps-rail"></i></div></div>
+        </div></div>
+        <div class="fx-info"><h3>Scroll Steps</h3><p>Scrollytelling: a picture pins beside steps of text, and each step that reaches the middle of the screen wipes its own picture over the last. Scroll back and they peel off.</p><code>scrollSteps(root, { steps: "[data-step]", frames: "[data-frame]" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="circleText">
+        <div class="fx-stage"><div class="demo-circle"><span class="circle-ring" data-demo>Scroll down · See the work</span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+        <div class="fx-info"><h3>Circle Text</h3><p>A line of text set around a turning ring, the badge beside "scroll down" on studio sites. It spins faster while you scroll or hover, then eases back.</p><code>circleText(el, { speed: 14 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="magnifier">
+        <div class="fx-stage fx-magnify"><div class="demo-magnify"><img src="assets/art-nebula.webp" alt="A nebula of glowing gas" data-demo></div></div>
+        <div class="fx-info"><h3>Magnifier</h3><p>A round loupe follows the cursor and shows the image enlarged, growing in as you arrive and shrinking away as you leave. On touch it shows while your finger is down.</p><code>magnifier(img, { zoom: 2.5, size: 170 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="menuOverlay">
+        <div class="fx-stage fx-menu"><div class="demo-menu">
+          <div class="menu-bar"><b>Studio</b><button class="menu-btn" type="button" aria-label="Menu"><i></i><i></i></button></div>
+          <nav class="menu-panel" id="demoMenu" aria-label="Demo menu"><a href="#effects">Work</a><a href="#effects">About</a><a href="#effects">Journal</a><a href="#effects">Contact</a><small>Press Esc to close</small></nav>
+        </div></div>
+        <div class="fx-info"><h3>Menu Overlay</h3><p>The menu grows out of its button as a circle, then the links rise in one by one; closing shrinks it back. Handles focus, Escape and <code>aria-expanded</code>.</p><code>menuOverlay(button, panel, { stagger: 60 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="backToTop">
+        <div class="fx-stage"><div class="demo-topwrap"><button class="demo-top" type="button" data-demo aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><p class="demo-note">The ring shows how far down this page you are. Click it to glide back up.</p></div></div>
+        <div class="fx-info"><h3>Back to Top</h3><p>A round button whose ring fills as you read. It fades in once you have scrolled a little, and a click glides you back to the top.</p><code>backToTop(button, { show: 400 })</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="timeline">
+        <div class="fx-stage fx-timeline"><ol class="demo-timeline" data-demo>
+          <li data-item><b>Week 1</b><h4>Discover</h4><p>Talk to the people who will use it, and read everything they already have.</p></li>
+          <li data-item><b>Week 2</b><h4>Define</h4><p>Agree on the one problem worth solving first.</p></li>
+          <li data-item><b>Weeks 3 to 4</b><h4>Design</h4><p>Sketch, test with real people, throw most of it away, keep the best.</p></li>
+          <li data-item><b>Weeks 5 to 8</b><h4>Build</h4><p>Ship small pieces every few days so nothing surprises anyone.</p></li>
+          <li data-item><b>Week 9</b><h4>Launch</h4><p>Open the doors, watch closely, fix fast.</p></li>
+        </ol></div>
+        <div class="fx-info"><h3>Timeline</h3><p>A line fills as you scroll, and each entry lights its dot and slides in the moment the line reaches it. For histories, roadmaps and process steps.</p><code>timeline(el, { items: "[data-item]", color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="echoText">
+        <div class="fx-stage"><p class="demo-big demo-echo" data-demo>Echo</p></div>
+        <div class="fx-info"><h3>Echo Text</h3><p>Coloured copies trail behind the word, each a beat later than the last. They fall away from the cursor, orbit slowly when idle, and fold back in.</p><code>echoText(el, { copies: 5 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="fallText">
+        <div class="fx-stage fx-fall"><p class="demo-big" data-demo>Click me</p></div>
+        <div class="fx-info"><h3>Fall Text</h3><p>Click and the letters lose their grip: they drop one after another, tumble, bounce and pile up on the floor, then fly back into the word.</p><code>fallText(el, { trigger: "click" })</code><button class="replay" type="button">Drop them</button></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="stickers">
+        <div class="fx-stage fx-stickers"><div class="demo-stickers" data-demo>
+          <span class="stk" data-sticker data-rotate="-8" style="left:6%;top:12%">Hello!</span>
+          <img class="stk stk-img" data-sticker data-rotate="-4" src="assets/art-glass-blobs.webp" alt="Glass blobs artwork" style="left:30%;top:16%">
+          <span class="stk stk-round" data-sticker data-rotate="8" style="left:56%;top:44%">100% made by hand</span>
+          <img class="stk stk-img" data-sticker data-rotate="6" src="assets/art-neon-waves.webp" alt="Neon waves artwork" style="left:72%;top:10%">
+          <span class="stk stk-star" data-sticker data-rotate="12" style="left:84%;top:62%">New</span>
+          <span class="stk stk-pill" data-sticker data-rotate="-12" style="left:12%;top:64%">Drag and throw me</span>
+        </div></div>
+        <div class="fx-info"><h3>Stickers</h3><p>Things you can pick up and throw: they lift and tilt while held, swing with your drag, glide on and bounce off the edges. Arrow keys nudge the focused one.</p><code>stickers(area, { items: "[data-sticker]" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="squiggleLink">
+        <div class="fx-stage"><nav class="demo-squiggle" data-demo><a href="#effects">Work</a><a href="#effects">About</a><a href="#effects">Journal</a><a href="#effects">Contact</a></nav></div>
+        <div class="fx-info"><h3>Squiggle Link</h3><p>The underline turns into a travelling wave while you hover or focus the link, then irons itself flat again.</p><code>squiggleLink(links, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="wordCube">
+        <div class="fx-stage"><p class="demo-big demo-cube-line">We <span class="demo-cube" data-demo data-words="design,build,ship,animate">design</span></p></div>
+        <div class="fx-info"><h3>Word Cube</h3><p>Words printed on the faces of a 3D block that rolls a quarter turn to show the next one, with a small overshoot as it lands. Its width eases to fit each word.</p><code>wordCube(el, { words: ["design", "build", "ship"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="toastStack">
+        <div class="fx-stage fx-toast"><button class="demo-btn toast-btn" type="button">Show a toast</button><div class="demo-toasts" data-demo></div></div>
+        <div class="fx-info"><h3>Toast Stack</h3><p>Notifications pile up as a neat deck: the newest in front, older ones tucked behind. Hover to fan them out (their timers pause while you read), and swipe one sideways to dismiss it.</p><code>toastStack(host, { max: 3 }).push("Saved", { title: "Changes" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="morphPill">
+        <div class="fx-stage fx-pill"><div class="demo-pill" data-demo></div>
+          <div class="seg pill-seg" role="group" aria-label="Pill state"><button type="button" data-pill="idle" class="on">Idle</button><button type="button" data-pill="call">Call</button><button type="button" data-pill="timer">Timer</button><button type="button" data-pill="music">Music</button></div></div>
+        <div class="fx-info"><h3>Morph Pill</h3><p>One dark pill that reshapes to fit what it shows: a status dot, a call, a timer, a player. It springs to each size with a little overshoot while the content blurs across.</p><code>morphPill(el, { states: { idle, call, music } }).set("call")</code></div>
+      </article>
+
+      <article class="fx fx-wide" data-fx="cardExpand">
+        <div class="fx-stage fx-expand"><div class="demo-expand" data-demo>
+          <div class="ce-card" data-card><img src="assets/art-nebula.webp" alt=""><b>Nebula</b><template data-detail><h4>Nebula</h4><p>Churning clouds of glowing gas with bright cores and dark dust lanes, drawn live by a shader on the graphics card.</p></template></div>
+          <div class="ce-card" data-card><img src="assets/art-ocean-sunset.webp" alt=""><b>Ocean</b><template data-detail><h4>Ocean Sunset</h4><p>An endless sea under a low sun. The waves glitter in a path toward you and fade into haze at the horizon.</p></template></div>
+          <div class="ce-card" data-card><img src="assets/art-glass-blobs.webp" alt=""><b>Glass</b><template data-detail><h4>Glass Blobs</h4><p>Glossy drops of liquid glass that drift, merge and split under studio lights, with a soap-film sheen.</p></template></div>
+          <div class="ce-card" data-card><img src="assets/art-light-beams.webp" alt=""><b>Beams</b><template data-detail><h4>Light Beams</h4><p>Shafts of light pouring through haze, slowly sweeping, with dust that only shows inside the beams.</p></template></div>
+        </div></div>
+        <div class="fx-info"><h3>Card Expand</h3><p>Click a card and it opens into a full panel, growing from exactly where it sat; the details slide in as it lands. Close it (or press Escape) and it shrinks back home. It grows by clip-path, so nothing stretches.</p><code>cardExpand(area, { cards: "[data-card]" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="holdButton">
+        <div class="fx-stage"><div class="demo-holdwrap"><button class="demo-hold" type="button" data-demo>Hold to delete</button><p class="demo-note">Press and hold. Let go early and it drains back.</p></div></div>
+        <div class="fx-info"><h3>Hold to Confirm</h3><p>For actions nobody should take by accident. A fill sweeps across while you hold; let go early and it drains back, hold to the end and it confirms. Space or Enter held down work too.</p><code>holdButton(btn, { duration: 1400, onConfirm })</code></div>
+      </article>
+
+      <article class="fx" data-fx="submitButton">
+        <div class="fx-stage"><div class="demo-holdwrap"><button class="demo-submit" type="button" data-demo>Send message</button><p class="demo-note">Every third send fails, so you can see the error too.</p></div></div>
+        <div class="fx-info"><h3>Submit Button</h3><p>One button that shows the whole life of a request: it shrinks into a spinner, then opens back up with a tick and a success colour, or shakes with the error, and returns to normal.</p><code>submitButton(btn, { action: () => fetch(url), success: "Sent" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="reorderList">
+        <div class="fx-stage"><ol class="demo-reorder" data-demo aria-label="Launch plan, drag to reorder">
+          <li><span class="grip" aria-hidden="true"></span>Write the brief</li>
+          <li><span class="grip" aria-hidden="true"></span>Pick a palette</li>
+          <li><span class="grip" aria-hidden="true"></span>Choose the fonts</li>
+          <li><span class="grip" aria-hidden="true"></span>Add the motion</li>
+          <li><span class="grip" aria-hidden="true"></span>Ship it</li>
+        </ol></div>
+        <div class="fx-info"><h3>Reorder List</h3><p>Drag an item: it lifts, the others slide out of its way as it passes, and it settles into the gap. Alt + arrow keys move the focused item, and the new position is announced.</p><code>reorderList(listEl, { onChange: order => {} })</code></div>
+      </article>
+
+      <article class="fx" data-fx="checkList">
+        <div class="fx-stage"><div class="demo-check" data-demo>
+          <label><input type="checkbox" checked> Pick a palette</label>
+          <label><input type="checkbox"> Pair two fonts</label>
+          <label><input type="checkbox"> Add a background</label>
+          <label><input type="checkbox"> Test with motion turned off</label>
+        </div></div>
+        <div class="fx-info"><h3>Check List</h3><p>Ticking feels good: the box pops, a tick draws itself in, and a line strikes through the label as it dims. Unticking runs it all backwards. The real checkbox stays underneath for keyboards and screen readers.</p><code>checkList(listEl, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="chatBubbles">
+        <div class="fx-stage fx-chat"><div class="demo-chat" data-demo></div></div>
+        <div class="fx-info"><h3>Chat Bubbles</h3><p>A conversation that plays itself as it scrolls into view: a typing indicator first, then each message pops out of its tail corner with a small spring.</p><code>chatBubbles(el, { messages: [{ from: "them", text: "Hey!" }] })</code><button class="replay" type="button">Replay</button></div>
+      </article>
+
+      <article class="fx" data-fx="smartNav">
+        <div class="fx-stage fx-phone"><div class="demo-phone" data-demo tabindex="0" aria-label="Scrollable phone preview">
+          <header class="sn-bar"><b>Studio</b><span>Work</span><span>About</span></header>
+          <div class="sn-body"><h4>Scroll inside the phone</h4><p>Scroll down and the header slides away so you can read. Scroll up even a little and it comes straight back.</p><i></i><p>At the very top it is see-through. Once you move it picks up a frosted background.</p><i></i><p>It never hides while something inside it has keyboard focus.</p><i></i><p>Keep going, then flick back up.</p><i></i></div>
+        </div></div>
+        <div class="fx-info"><h3>Smart Nav</h3><p>A header that gets out of the way: it hides as you scroll down to read and slides straight back the moment you scroll up. See-through at the top, frosted once you scroll.</p><code>smartNav(header, { offset: 80 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="glideTooltip">
+        <div class="fx-stage fx-tips"><div class="demo-tips" data-demo role="toolbar" aria-label="Formatting">
+          <button type="button" aria-label="Bold" data-tip="Bold  Ctrl+B"><b>B</b></button><button type="button" aria-label="Italic" data-tip="Italic  Ctrl+I"><i>I</i></button><button type="button" aria-label="Underline" data-tip="Underline"><u>U</u></button><button type="button" aria-label="Strikethrough" data-tip="Strike"><s>S</s></button><button type="button" aria-label="Code" data-tip="Inline code">&lt;/&gt;</button><button type="button" aria-label="Share" data-tip="Share with your team">&#8599;</button>
+        </div><p class="demo-note">Hover one, then slide along the row.</p></div>
+        <div class="fx-info"><h3>Glide Tooltip</h3><p>One tooltip for a whole row. It waits a moment the first time; after that it glides straight across to the next button and reshapes to its label instead of blinking out and in.</p><code>glideTooltip(buttons, { container: toolbar })</code></div>
+      </article>
+
+      <article class="fx" data-fx="blobMorph">
+        <div class="fx-stage"><div class="demo-blob" data-demo><img src="assets/art-fluted-glass.webp" alt="Fluted glass artwork"></div></div>
+        <div class="fx-info"><h3>Blob Morph</h3><p>Anything cut into a soft blob that keeps slowly changing shape, like something alive. Hover and it gets restless; leave and it calms. A clip-path, so the content can be an image, a video or a card.</p><code>blobMorph(el, { points: 7, wobble: .16 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="eyes">
+        <div class="fx-stage fx-eyes"><div class="demo-eyes" data-demo><span data-eye></span><span data-eye></span></div><p class="demo-note">They follow your cursor anywhere on the page.</p></div>
+        <div class="fx-info"><h3>Eyes</h3><p>Eyes that watch the cursor wherever it goes, pupils lagging a touch behind, blinking now and then; when the pointer leaves they glance around on their own. For 404 pages, empty states and mascots.</p><code>eyes(container, { eyes: "[data-eye]" })</code></div>
+      </article>
+
     </div>
   </section>
 
@@ -374,12 +536,28 @@
         <div class="fx-info"><h3>Preloader: split</h3><p>Your name rises in the centre, then the cover parts into two panels.</p><code>preloader({ style: "split", label: "Yuvaraj" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="stroke">Play stroke loader</button></div>
         <div class="fx-info"><h3>Preloader: stroke</h3><p>An SVG mark draws itself as the page loads, then the cover fades away. Pass your own logo path.</p><code>preloader({ style: "stroke", svgPath: "M…" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="bars">Play bars loader</button></div>
+        <div class="fx-info"><h3>Preloader: bars</h3><p>The cover is a row of columns. Your name rises over a progress line, then the columns lift away one after another.</p><code>preloader({ style: "bars", label: "Your name" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="fill">Play fill loader</button></div>
+        <div class="fx-info"><h3>Preloader: fill</h3><p>Your name in outline fills with colour from the bottom up as the page loads, then the cover slides away.</p><code>preloader({ style: "fill", label: "Yuvaraj" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wipe">Play wipe</button></div>
         <div class="fx-info"><h3>Page transition: wipe</h3><p>A panel wipes across, the next page loads underneath, and it wipes off the other side.</p><code>pageTransition({ style: "wipe" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="circle">Play circle</button></div>
         <div class="fx-info"><h3>Page transition: circle</h3><p>A circle grows from exactly where you clicked until it fills the screen.</p><code>pageTransition({ style: "circle" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="stack">Play stack</button></div>
         <div class="fx-info"><h3>Page transition: stack</h3><p>An accent panel and a dark panel slide up in quick succession, then away.</p><code>pageTransition({ style: "stack" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="blinds">Play blinds</button></div>
+        <div class="fx-info"><h3>Page transition: blinds</h3><p>Vertical strips grow up one after another, then lift away in the same order.</p><code>pageTransition({ style: "blinds", pieces: 6 })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="pixels">Play pixels</button></div>
+        <div class="fx-info"><h3>Page transition: pixels</h3><p>The screen fills with squares in a diagonal shimmer, then they wink out the same way.</p><code>pageTransition({ style: "pixels", pieces: 14 })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="curve">Play curve</button></div>
+        <div class="fx-info"><h3>Page transition: curve</h3><p>A panel rises with a curved leading edge that flattens as it lands, then leaves with the curve trailing.</p><code>pageTransition({ style: "curve" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="doors">Play doors</button></div>
+        <div class="fx-info"><h3>Page transition: doors</h3><p>Two halves slide in from the sides and meet in the middle, then part again to reveal the next page.</p><code>pageTransition({ style: "doors" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="slices">Play slices</button></div>
+        <div class="fx-info"><h3>Page transition: slices</h3><p>Horizontal bars shoot in from alternating sides in two colours, then carry on out the other way.</p><code>pageTransition({ style: "slices", pieces: 5 })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="diamond">Play diamond</button></div>
+        <div class="fx-info"><h3>Page transition: diamond</h3><p>A diamond grows from exactly where you clicked until it fills the screen, then shrinks away to the centre.</p><code>pageTransition({ style: "diamond" })</code></div></article>
     </div>
   </section>
 
@@ -410,7 +588,7 @@
 
   <!-- ============ FONTS ============ -->
   <section class="sec" id="fonts">
-    <div class="sec-head"><h2>Font pairings</h2><p>Thirteen free Google Fonts pairings, each a display face for headings and a text face for reading. Copy the CSS and it's set.</p></div>
+    <div class="sec-head"><h2>Font pairings</h2><p>Twenty-eight free Google Fonts pairings, each a display face for headings and a text face for reading. Copy the CSS and it's set.</p></div>
     <div class="font-grid" id="fontGrid"></div>
 
     <h3 class="sub">Fluid type scale</h3>

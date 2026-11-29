@@ -1,0 +1,10 @@
+/* Night Garden (dark): Dark leaf green, glowing mint and a rose bloom. Botanical, quiet.
+   Text 16.3:1, muted 7.5:1, accent 10.8:1 on the background. */
+:root {
+  --bg: #0B1410;
+  --surface: #14221B;
+  --ink: #E7F2EA;
+  --muted: #92A99A;
+  --accent: #7BD88F;
+  --accent2: #E58FB4;
+}

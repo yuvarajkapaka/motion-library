@@ -1,0 +1,10 @@
+/* Mint Chip (light): Fresh mint, deep green and a dark-chocolate violet. Clean, friendly.
+   Text 15.3:1, muted 5.8:1, accent 5:1 on the background. */
+:root {
+  --bg: #F2FAF6;
+  --surface: #DDF1E7;
+  --ink: #0F241C;
+  --muted: #4A675B;
+  --accent: #0B7A54;
+  --accent2: #5B3A8C;
+}

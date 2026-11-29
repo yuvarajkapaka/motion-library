@@ -1,0 +1,7 @@
+/* Expressive: Bricolage Grotesque with Albert Sans. Creative agencies, brands with personality. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Albert+Sans:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: "Albert Sans", system-ui, sans-serif;
+}

@@ -7,6 +7,8 @@
      draw(ctx, t, mouse) {},             // t in seconds; mouse { x, y, on } in canvas pixels
      fps: 60,
    })  returns { canvas, destroy() }                                         */
+import { pacer } from "./frame-budget.js";
+
 export function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3 } = {}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
@@ -23,10 +25,10 @@ export function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillT
     canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
     resize?.(ctx, canvas.width, canvas.height, dpr); draw(ctx, t, mouse);
   };
-  const minGap = 1000 / fps - 2;
+  const pace = pacer(fps);
   const frame = now => {
     raf = requestAnimationFrame(frame);
-    if (last && now - last < minGap) return;
+    if (!pace(now)) return;
     t += Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
     draw(ctx, t, mouse);
   };

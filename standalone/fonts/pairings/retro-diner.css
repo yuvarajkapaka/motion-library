@@ -1,0 +1,7 @@
+/* Retro diner: Shrikhand with Rubik. Cafés, records, food trucks, retro brands. */
+@import url("https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Shrikhand", Georgia, serif;
+  --font-text: "Rubik", system-ui, sans-serif;
+}

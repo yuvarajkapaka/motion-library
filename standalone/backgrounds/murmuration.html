@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmuration · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Murmuration</h1>
+  <p>A flock of starlings at dusk. Each bird only follows its neighbours, and the flock pours and folds across the sky as one. The cursor is a hawk: they split around it.</p>
+  <code>murmuration(el, { sky: [&quot;#F6C49A&quot;, &quot;#5B4A7A&quot;], count: 420 })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __core_frame_budget = (() => {
+/* Frame budget — shared by every animated canvas in the library.
+
+   pacer(fps)  Steady frame pacing. On a 120/144/165 Hz screen a background does
+               not need to redraw every refresh; this picks a whole number of
+               refreshes per draw (165 Hz at fps 60 draws every 3rd refresh, 55 fps,
+               evenly spaced) instead of the uneven 3-3-2 rhythm a plain timer gives.
+               When frames are already slow it never skips any.
+
+   governor    Every shader canvas on the page draws in the same browser frame, so
+               slow frames mean the GPU is over budget for all of them together.
+               When frames run slow, every canvas renders at a lower resolution
+               (CSS still stretches it to full size); when there is headroom again,
+               resolution climbs back. A scale that proved too slow becomes a
+               ceiling that lifts slowly, so it settles instead of oscillating.      */
+
+let vsync = 1000 / 60;            // estimated refresh interval, ms
+let lastTick = 0;
+
+/** Call once per animation frame (extra calls in the same frame are ignored). */
+function tick(now) {
+  if (now === lastTick) return false;
+  const dt = lastTick ? now - lastTick : 0; lastTick = now;
+  if (!dt || dt > 250) return false;               // first frame, or the tab was away
+  // Drop quickly toward the shortest interval seen, rise very slowly (the screen may change).
+  vsync = dt < vsync ? vsync * .7 + dt * .3 : vsync + (dt - vsync) * .002;
+  governor.sample(dt);
+  return true;
+}
+
+function pacer(fps = 60) {
+  let prev = 0;
+  return now => {                                  // true when this frame should draw
+    tick(now);
+    if (!fps || fps >= 240) { prev = now; return true; }
+    const every = Math.max(1, Math.round(1000 / fps / vsync));
+    if (prev && now - prev < every * vsync - vsync * .5) return false;
+    prev = now; return true;
+  };
+}
+
+const SLOW = 1000 / 38, FAST = 1000 / 54, MIN = .4;
+const governor = {
+  scale: 1,
+  ceil: 1,
+  avg: 0,
+  calm: 0,
+  cool: 0,
+  subs: new Set(),
+  /** Register a callback that re-sizes its canvas when the scale changes. Returns an unsubscribe. */
+  watch(fn) { this.subs.add(fn); return () => { this.subs.delete(fn); if (!this.subs.size) this.reset(); }; },
+  reset() { this.avg = 0; this.calm = 0; this.cool = 0; },
+  set(s) { s = Math.max(MIN, Math.min(1, s)); if (Math.abs(s - this.scale) < .01) return; this.scale = s; this.cool = 40; this.subs.forEach(f => f()); },
+  sample(dt) {
+    if (!this.subs.size) return;
+    this.avg = this.avg ? this.avg + (dt - this.avg) * .08 : dt;
+    this.ceil = Math.min(1, this.ceil + .0004);                       // a past ceiling lifts over ~15 s
+    if (this.cool > 0) { this.cool--; return; }
+    if (this.avg > SLOW && this.scale > MIN) { this.ceil = Math.max(MIN, this.scale * .95); this.calm = 0; this.set(this.scale * .8); }
+    else if (this.avg < FAST && this.scale < this.ceil) { if (++this.calm > 90) { this.calm = 0; this.set(Math.min(this.ceil, this.scale * 1.12)); } }
+    else this.calm = 0;
+  },
+};
+return { pacer, governor };
+})();
+
+const __core_canvas_loop = (() => {
+const { pacer } = __core_frame_budget;
+/* canvasLoop — the 2D-canvas counterpart of shaderCanvas. Sizes a canvas to
+   the element, tracks the pointer, pauses off-screen and in hidden tabs, and
+   draws one still frame for reduced motion.
+
+   canvasLoop(el, {
+     resize(ctx, W, H, dpr) {},          // canvas pixels
+     draw(ctx, t, mouse) {},             // t in seconds; mouse { x, y, on } in canvas pixels
+     fps: 60,
+   })  returns { canvas, destroy() }                                         */
+
+
+function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  el.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  const mouse = { x: 0, y: 0, on: false };
+  let t = reduced ? stillTime : 0, last = 0, running = false, raf = 0, visible = true;
+
+  const doResize = () => {
+    canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
+    resize?.(ctx, canvas.width, canvas.height, dpr); draw(ctx, t, mouse);
+  };
+  const pace = pacer(fps);
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    if (!pace(now)) return;
+    t += Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+    draw(ctx, t, mouse);
+  };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  // Tracked on the window and tested against the element's box, so content on top never blocks it.
+  const onMove = e => {
+    if (!visible) return;
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { mouse.on = false; return; }
+    mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true;
+  };
+  const onOut = e => { if (!e.relatedTarget) mouse.on = false; };
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
+  const ro = new ResizeObserver(doResize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  doResize(); start();
+  return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+    removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut); canvas.remove(); } };
+}
+return { canvasLoop };
+})();
+
+const __backgrounds_murmuration = (() => {
+const { canvasLoop } = __core_canvas_loop;
+/* Murmuration — a flock of starlings at dusk. Each bird only keeps its
+   distance, matches its neighbours and drifts toward them, and the flock
+   pours and folds across the sky as one. The cursor is a hawk: they split
+   around it. (canvas 2D, a few hundred birds)
+
+   murmuration(el, { sky: ["#F6C49A", "#5B4A7A"], bird: "#1A1420", count: 420 })   */
+
+
+function murmuration(el, { sky = ["#F6C49A", "#5B4A7A"], bird = "#1A1420", count = 420, speed = 1, size = 1 } = {}) {
+  let n = 0, X, Y, VX, VY, head, next, cols = 1, rows = 1, cell = 40, W = 1, H = 1, dpr = 1, grad = null, lastT = 0;
+
+  return canvasLoop(el, {
+    resize(ctx, w, h, d) {
+      W = w; H = h; dpr = d; cell = 34 * d;
+      grad = ctx.createLinearGradient(0, H, 0, 0); grad.addColorStop(0, sky[0]); grad.addColorStop(1, sky[1]);
+      n = Math.round(count * Math.max(.45, Math.min(1.6, (w * h) / (d * d) / (1200 * 700))));
+      X = new Float32Array(n); Y = new Float32Array(n); VX = new Float32Array(n); VY = new Float32Array(n); next = new Int32Array(n);
+      for (let i = 0; i < n; i++) {                                     // start as one loose cloud
+        const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * Math.min(W, H) * .25;
+        X[i] = W * .5 + Math.cos(a) * r * 1.6; Y[i] = H * .45 + Math.sin(a) * r;
+        VX[i] = 90 * d; VY[i] = (Math.random() - .5) * 40 * d;
+      }
+      cols = Math.ceil(W / cell) + 1; rows = Math.ceil(H / cell) + 1; head = new Int32Array(cols * rows);
+    },
+    draw(ctx, t, m) {
+      const dt = t > lastT ? Math.min(.033, t - lastT) : 0; lastT = t;
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      const maxV = 150 * dpr * speed, minV = 75 * dpr * speed, sepR = 13 * dpr * size, R2 = cell * cell;
+      const ax0 = W * (.5 + .3 * Math.sin(t * .13)), ay0 = H * (.45 + .22 * Math.sin(t * .21 + 1));   // a wandering point the flock circles
+      const hawk = 150 * dpr;
+      head.fill(-1);
+      for (let i = 0; i < n; i++) {
+        const c = Math.min(cols - 1, Math.max(0, X[i] / cell | 0)) + Math.min(rows - 1, Math.max(0, Y[i] / cell | 0)) * cols;
+        next[i] = head[c]; head[c] = i;
+      }
+      if (dt) for (let i = 0; i < n; i++) {
+        const x = X[i], y = Y[i], cx = x / cell | 0, cy = y / cell | 0;
+        let sx = 0, sy = 0, avx = 0, avy = 0, apx = 0, apy = 0, k = 0;
+        for (let gy = cy - 1; gy <= cy + 1; gy++) {
+          if (gy < 0 || gy >= rows) continue;
+          for (let gx = cx - 1; gx <= cx + 1; gx++) {
+            if (gx < 0 || gx >= cols) continue;
+            for (let j = head[gx + gy * cols]; j !== -1 && k < 14; j = next[j]) {
+              if (j === i) continue;
+              const dx = X[j] - x, dy = Y[j] - y, d2 = dx * dx + dy * dy;
+              if (d2 > R2) continue;
+              k++; avx += VX[j]; avy += VY[j]; apx += dx; apy += dy;
+              if (d2 < sepR * sepR) { const dd = Math.sqrt(d2) || 1, f = (sepR - dd) / sepR / dd; sx -= dx * f; sy -= dy * f; }
+            }
+          }
+        }
+        let ax = 0, ay = 0;
+        if (k) { ax += (avx / k - VX[i]) * 1.8 + apx / k * 2.4; ay += (avy / k - VY[i]) * 1.8 + apy / k * 2.4; }
+        ax += sx * 900 * dpr; ay += sy * 900 * dpr;
+        ax += (ax0 - x) * .35; ay += (ay0 - y) * .45;
+        const mg = 60 * dpr;                                             // turn back softly at the edges
+        if (x < mg) ax += (mg - x) * 6; else if (x > W - mg) ax -= (x - W + mg) * 6;
+        if (y < mg) ay += (mg - y) * 6; else if (y > H - mg) ay -= (y - H + mg) * 6;
+        if (m.on) { const dx = x - m.x, dy = y - m.y, d = Math.hypot(dx, dy); if (d < hawk && d > 1) { const f = (1 - d / hawk) * 3200 * dpr / d; ax += dx * f; ay += dy * f; } }
+        let vx = VX[i] + ax * dt, vy = VY[i] + ay * dt;
+        const v = Math.hypot(vx, vy) || 1, cl = Math.min(maxV, Math.max(minV, v)) / v;
+        VX[i] = vx * cl; VY[i] = vy * cl;
+      }
+      ctx.strokeStyle = bird; ctx.lineCap = "round"; ctx.lineWidth = 1.7 * dpr * size;
+      ctx.beginPath();
+      const len = 3.4 * dpr * size / maxV;
+      for (let i = 0; i < n; i++) {
+        X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
+        ctx.moveTo(X[i] - VX[i] * len, Y[i] - VY[i] * len); ctx.lineTo(X[i] + VX[i] * len, Y[i] + VY[i] * len);
+      }
+      ctx.stroke();
+    },
+  });
+}
+return { murmuration };
+})();
+
+const { murmuration } = __backgrounds_murmuration;
+
+const stage = document.getElementById("stage");
+(el => murmuration(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>

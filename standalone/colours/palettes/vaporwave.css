@@ -1,0 +1,10 @@
+/* Vaporwave (dark): Purple night, hot pink and pool-water cyan. Retro-digital.
+   Text 16.9:1, muted 7.3:1, accent 7.8:1 on the background. */
+:root {
+  --bg: #120B21;
+  --surface: #1E1433;
+  --ink: #F5EEFF;
+  --muted: #A898C4;
+  --accent: #FF71CE;
+  --accent2: #01CDFE;
+}

@@ -1,0 +1,7 @@
+/* Handwritten: Caveat with Atkinson Hyperlegible. Personal blogs, notes, workshops, invitations to something informal. */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
+:root {
+  --font-display: "Caveat", "Comic Sans MS", cursive;
+  --font-text: "Atkinson Hyperlegible", system-ui, sans-serif;
+}

@@ -1,0 +1,10 @@
+/* Cobalt Night (dark): Deep cobalt dark, electric blue and a sunny yellow. Confident tech.
+   Text 17.1:1, muted 6.9:1, accent 5.9:1 on the background. */
+:root {
+  --bg: #060B1F;
+  --surface: #0E1633;
+  --ink: #EAF0FF;
+  --muted: #8C99C2;
+  --accent: #5C86FF;
+  --accent2: #FFD166;
+}

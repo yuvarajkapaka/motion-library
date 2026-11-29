@@ -1,0 +1,7 @@
+/* Rounded: Fredoka with Nunito. Apps for kids, games, food delivery, playful brands. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wdth,wght@75..125,400..700&family=Nunito:wght@400..700&display=swap");
+
+:root {
+  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-text: "Nunito", system-ui, sans-serif;
+}

@@ -1,0 +1,10 @@
+/* Paper Mono (light): Almost-white paper, true black and one safety orange. Minimal, editorial.
+   Text 17.5:1, muted 6.2:1, accent 17.5:1 on the background. */
+:root {
+  --bg: #FAFAF7;
+  --surface: #EFEFEA;
+  --ink: #151515;
+  --muted: #5E5E5A;
+  --accent: #151515;
+  --accent2: #E64500;
+}

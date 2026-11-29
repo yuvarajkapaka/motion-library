@@ -1,0 +1,10 @@
+/* Citrus (light): Lemon paper, orange and lime. Juicy, energetic.
+   Text 17.1:1, muted 6.8:1, accent 4.5:1 on the background. */
+:root {
+  --bg: #FFFDF2;
+  --surface: #FFF3C4;
+  --ink: #1C1A0F;
+  --muted: #5F5A3B;
+  --accent: #C94F00;
+  --accent2: #2B7A3A;
+}

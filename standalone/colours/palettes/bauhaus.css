@@ -1,0 +1,10 @@
+/* Bauhaus (light): Off-white, black, signal red and primary blue. Graphic, modernist.
+   Text 16.5:1, muted 6.7:1, accent 4.4:1 on the background. */
+:root {
+  --bg: #F3EFE6;
+  --surface: #E6DFD0;
+  --ink: #111111;
+  --muted: #57534B;
+  --accent: #D7261E;
+  --accent2: #1F4E9C;
+}

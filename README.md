@@ -18,8 +18,8 @@ Every piece also exists as its own HTML file, sorted into folders. Open `standal
 ```
 standalone/
   index.html                  list of everything
-  backgrounds/*.html          45 full-screen backgrounds (press H to hide the info panel)
-  effects/*.html              58 effect demos, one per file
+  backgrounds/*.html          63 full-screen backgrounds (press H to hide the info panel)
+  effects/*.html              81 effect demos, one per file
   loaders/                    preloaders and page transitions
   colours/palette-tools.html  generator and curated palettes
   colours/palettes/*.css      one CSS file per palette
@@ -78,6 +78,24 @@ The folder is generated from the gallery. After adding or changing a piece, rebu
 | `cloud-sky.js` | Soft sunlit clouds drifting across a bright sky | `cloudSky(el, { top, horizon, cover })` |
 | `ink-bloom.js` | Ink drops blooming and fading on paper; hover to drop ink | `inkBloom(el, { paper, ink, accent, cycle })` |
 | `circuit.js` | Circuit traces with racing light pulses (canvas 2D) | `circuit(el, { trace, pulse, grid })` |
+| `lava.js` | Magma under a cooling crust; the seams glow white-hot and the cursor heats the crust | `lava(el, { crust, hot, core, scale })` |
+| `marble.js` | Polished stone with slowly swirling veins and threads of gold; the cursor stirs it | `marble(el, { stone, vein, gold, scale })` |
+| `dunes.js` | Desert dunes rolling past, lit and shadowed faces, wind ripples and haze | `dunes(el, { skyTop, horizon, light, shade, sun })` |
+| `truchet.js` | Quarter-circle tiles that keep turning, so the maze re-routes itself | `truchet(el, { bg, line, accent, tiles, width })` |
+| `sunburst.js` | Retro rays turning around a glowing sun, with optional spiral twist | `sunburst(el, { colors: [a, b], glow, rays, twist, grain })` |
+| `code-rain.js` | Falling columns of glyphs; columns near the cursor speed up (canvas 2D) | `codeRain(el, { color, head, accent, cell, chars })` |
+| `snowfall.js` | Flakes at three depths with bokeh; the cursor sets the wind (canvas 2D) | `snowfall(el, { sky: [a, b], flake, count, wind })` |
+| `pixel-grid.js` | Breathing grid of squares; the cursor leaves a cooling trail (canvas 2D) | `pixelGrid(el, { off, on, bg, cell, gap, radius })` |
+| `op-art.js` | Bold black and white bands bent by drifting lenses; the cursor is another lens | `opArt(el, { ink, paper, accent, bands, bulge })` |
+| `julia.js` | A Julia-set fractal whose seed wanders, so the shape keeps growing and melting | `julia(el, { colors: [bg, a, b], zoom })` |
+| `hex-pulse.js` | Honeycomb with rolling waves of light; cells under the cursor glow | `hexPulse(el, { bg, line, accent, size })` |
+| `chladni.js` | Sand gathering on the still lines of a vibrating plate, one figure after another | `chladni(el, { plate, sand, grain, hold })` |
+| `radar.js` | Sweeping beam, phosphor afterglow and blips; the cursor is a contact | `radar(el, { bg, line, contact, rings, rpm })` |
+| `murmuration.js` | A flock of starlings (boids) folding across a dusk sky; the cursor is a hawk (canvas 2D) | `murmuration(el, { sky: [a, b], bird, count })` |
+| `fireworks.js` | Rockets bursting into peonies, rings and willows; click to launch one (canvas 2D) | `fireworks(el, { sky: [a, b], colors, rate, gravity })` |
+| `warp-grid.js` | Grid lines on springs, bent by wandering gravity wells and the cursor (canvas 2D) | `warpGrid(el, { bg, line, accent, gap, pull })` |
+| `harmonograph.js` | Pendulum-drawn figures in light that wind down and give way to the next (canvas 2D) | `harmonograph(el, { bg, colors: [a, b], decay, width })` |
+| `iso-city.js` | Isometric blocks rising and falling in waves; blocks lift under the cursor (canvas 2D) | `isoCity(el, { bg, top, accent, tile, height })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -141,13 +159,36 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `border-beam.js` | A streak of light travels around card borders | `borderBeam(cards, { colors, duration, width })` |
 | `column-parallax.js` | Image columns slide at different speeds on scroll | `columnParallax(el, { speeds, distance })` |
 | `tile-reveal.js` | An image assembles from flipping tiles on view | `tileReveal(img, { cols, rows, mode })` |
+| `scroll-steps.js` | Scrollytelling: a pinned picture swaps as each step of text reaches the middle | `scrollSteps(root, { steps, frames, line })` |
+| `circle-text.js` | Text around a turning ring; spins faster on scroll and hover | `circleText(el, { speed, hover, scroll })` |
+| `magnifier.js` | A round loupe follows the cursor and enlarges the image | `magnifier(img, { zoom, size })` |
+| `menu-overlay.js` | Full menu grows out of its button as a circle, links rise in; handles focus and Escape | `menuOverlay(button, panel, { stagger })` |
+| `back-to-top.js` | Round button whose ring fills as you read; click glides to the top | `backToTop(button, { show, color })` |
+| `timeline.js` | A line fills on scroll and lights each entry as it arrives | `timeline(el, { items, line, color })` |
+| `echo-text.js` | Coloured copies trail behind a word, away from the cursor | `echoText(el, { copies, colors, spread })` |
+| `fall-text.js` | Letters drop, bounce and pile up, then fly back into the word | `fallText(el, { trigger, gravity, bounce, hold })` |
+| `stickers.js` | Pick up and throw elements; they tilt, glide and bounce off the edges | `stickers(area, { items, friction, tilt })` |
+| `squiggle-link.js` | A link's underline becomes a travelling wave on hover | `squiggleLink(links, { color, amplitude, wavelength })` |
+| `word-cube.js` | Words on a 3D block that rolls a quarter turn to the next | `wordCube(el, { words, every, duration })` |
+| `toast-stack.js` | Notifications stacked as a deck; hover fans them out, swipe dismisses | `toastStack(host, { max, duration }).push(text, { title })` |
+| `card-expand.js` | A card opens into a full panel from where it sat (clip-path, no stretching) | `cardExpand(area, { cards: "[data-card]" })` |
+| `morph-pill.js` | One pill that springs to a new size for each state while content blurs across | `morphPill(el, { states }).set(name)` |
+| `hold-button.js` | Press and hold to confirm; letting go early drains the fill | `holdButton(btn, { duration, onConfirm })` |
+| `submit-button.js` | Button becomes a spinner, then a tick (or a shake on error), then resets | `submitButton(btn, { action, success, error })` |
+| `reorder-list.js` | Drag to reorder with neighbours sliding aside; Alt + arrows for keyboards | `reorderList(listEl, { items, onChange })` |
+| `check-list.js` | Box pops, tick draws, label strikes through; the real checkbox stays underneath | `checkList(listEl, { color })` |
+| `chat-bubbles.js` | A chat that plays itself: typing dots, then springy bubbles | `chatBubbles(el, { messages, typing })` |
+| `smart-nav.js` | Header hides on scroll down, returns on scroll up, frosts once scrolled | `smartNav(header, { scroller, offset })` |
+| `glide-tooltip.js` | One shared tooltip that glides and reshapes between neighbours | `glideTooltip(targets, { container, delay })` |
+| `blob-morph.js` | Clips any element to a living blob; restless on hover | `blobMorph(el, { points, wobble, speed })` |
+| `eyes.js` | Eyes that follow the cursor, blink, and glance around when it leaves | `eyes(container, { eyes: "[data-eye]" })` |
 
 ## Loaders and page transitions (`src/loaders/`)
 
 | File | What it does | Call |
 |---|---|---|
-| `preloader.js` | Covers the page while it loads (follows real image and font loading, capped at `maxWait`), once per session. Styles: `counter`, `split`, `stroke` | `preloader({ style, label, color, accent, svgPath })` returns `{ done }` |
-| `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`. Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
+| `preloader.js` | Covers the page while it loads (follows real image and font loading, capped at `maxWait`), once per session. Styles: `counter`, `split`, `stroke`, `bars`, `fill` | `preloader({ style, label, color, accent, svgPath })` returns `{ done }` |
+| `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`, `blinds`, `pixels`, `curve`, `doors`, `slices`, `diamond` (grows from the click point). Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
 
 Effects that play once return `{ play() }` for replaying; continuous ones return `{ destroy() }`.
 
@@ -157,7 +198,7 @@ Every palette uses the same six roles, written as CSS variables: `--bg`, `--surf
 
 | File | What it gives you |
 |---|---|
-| `palettes.js` | `PALETTES`: 16 curated palettes (light and dark), each with a name, mood and the six roles. Every `muted` passes 4.5:1 on its background. |
+| `palettes.js` | `PALETTES`: 36 curated palettes (light and dark), each with a name, mood and the six roles. Every `muted` passes 4.5:1 on its background. |
 | `color.js` | Tools that work in OKLCH, so steps look even to the eye: `harmony(hex, model)` (monochrome, analogous, complementary, split, triadic, tetradic), `scale(hex)` (50 to 950), `rolePalette(hex, { mode })` (all six roles from one colour, with readable text guaranteed), `contrast(a, b)`, `grade(ratio)`, `ensureContrast(hex, bg, 4.5)`, `toCSS(palette)`, `applyPalette(palette, el)`. |
 
 ```js
@@ -172,7 +213,7 @@ applyPalette(rolePalette("#2340D9", { mode: "dark" }));     // or one built from
 
 | File | What it gives you |
 |---|---|
-| `pairings.js` | `PAIRINGS`: 13 free Google Fonts pairings (display + text), including one for Telugu and English. `loadPairing(p)` adds the stylesheet and sets `--font-display` and `--font-text`; `pairingCSS(p)` gives CSS to paste. |
+| `pairings.js` | `PAIRINGS`: 28 free Google Fonts pairings (display + text), including bilingual Telugu, Tamil, Kannada and Hindi pairs with English. `loadPairing(p)` adds the stylesheet and sets `--font-display` and `--font-text`; `pairingCSS(p)` gives CSS to paste. |
 | `type-scale.js` | `typeScale({ base: [16, 19], ratio: [1.2, 1.333] })`: fluid font sizes with `clamp()`, a smaller ratio on phones and a larger one on desktop. `typeScaleCSS(...)` gives `--step--2` to `--step-6`. `RATIOS` lists the classic ratios. |
 
 ## Example
@@ -200,12 +241,13 @@ useEffect(() => { const bg = aurora(ref.current); return () => bg.destroy(); }, 
 ## Built in
 
 - **Pauses** when off-screen or when the tab is hidden, so nothing burns battery in the background.
+- **Smooth by default** (`src/core/frame-budget.js`): backgrounds draw at about 60 fps even on 120 to 165 Hz screens, evenly paced. When frames run slow, every shader on the page drops its render resolution together and climbs back once there is headroom; pass `adaptive: false` for pixel-exact patterns. Scroll-driven effects only measure the page while they are near the screen (`onScrollFrame` in `util.js`), and pointer-driven loops sleep once they settle.
 - **Reduced motion:** backgrounds render one still frame and effects show their final state.
 - **No-JS safe:** effects work on your real text, so the content is there without JavaScript.
 - **One easing language** (`src/core/util.js`): arrivals are fast then soft, and wipes ease in and out.
 - **Shared runners:** shader backgrounds use `src/core/shader-canvas.js`, and canvas-2D ones use `src/core/canvas-loop.js`. Both handle sizing, the pointer, pausing and reduced motion, so a new background is mostly its drawing code.
 - **Heavier pieces:** Glass Blobs (raymarched 3D) and Nebula (layered noise) cost the most GPU. Use one per page, in a hero, and they pause when scrolled away.
-- **WebGL limit:** browsers allow about 16 live WebGL canvases per page. The gallery mounts previews only while they're on screen; on a real site you'll usually use one or two.
+- **WebGL limit:** browsers allow about 16 live WebGL canvases per page. The gallery mounts previews only while they're on screen, one at a time so a fast scroll never freezes the page; on a real site you'll usually use one or two.
 
 ## Credits
 

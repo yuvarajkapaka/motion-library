@@ -1,0 +1,10 @@
+/* Sandstone (light): Warm stone, rust and a cool slate blue. Grounded, architectural.
+   Text 14:1, muted 5.7:1, accent 5.1:1 on the background. */
+:root {
+  --bg: #F7F1E8;
+  --surface: #EDE2D1;
+  --ink: #2B2118;
+  --muted: #6B5C4B;
+  --accent: #A84A22;
+  --accent2: #3A6B7E;
+}

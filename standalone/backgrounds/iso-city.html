@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iso City · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Iso City</h1>
+  <p>An isometric field of blocks rising and falling in slow waves, like a city breathing; tall ones warm to red. Blocks under the cursor lift up.</p>
+  <code>isoCity(el, { accent: &quot;#EE4B2B&quot;, tile: 64 })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __core_frame_budget = (() => {
+/* Frame budget — shared by every animated canvas in the library.
+
+   pacer(fps)  Steady frame pacing. On a 120/144/165 Hz screen a background does
+               not need to redraw every refresh; this picks a whole number of
+               refreshes per draw (165 Hz at fps 60 draws every 3rd refresh, 55 fps,
+               evenly spaced) instead of the uneven 3-3-2 rhythm a plain timer gives.
+               When frames are already slow it never skips any.
+
+   governor    Every shader canvas on the page draws in the same browser frame, so
+               slow frames mean the GPU is over budget for all of them together.
+               When frames run slow, every canvas renders at a lower resolution
+               (CSS still stretches it to full size); when there is headroom again,
+               resolution climbs back. A scale that proved too slow becomes a
+               ceiling that lifts slowly, so it settles instead of oscillating.      */
+
+let vsync = 1000 / 60;            // estimated refresh interval, ms
+let lastTick = 0;
+
+/** Call once per animation frame (extra calls in the same frame are ignored). */
+function tick(now) {
+  if (now === lastTick) return false;
+  const dt = lastTick ? now - lastTick : 0; lastTick = now;
+  if (!dt || dt > 250) return false;               // first frame, or the tab was away
+  // Drop quickly toward the shortest interval seen, rise very slowly (the screen may change).
+  vsync = dt < vsync ? vsync * .7 + dt * .3 : vsync + (dt - vsync) * .002;
+  governor.sample(dt);
+  return true;
+}
+
+function pacer(fps = 60) {
+  let prev = 0;
+  return now => {                                  // true when this frame should draw
+    tick(now);
+    if (!fps || fps >= 240) { prev = now; return true; }
+    const every = Math.max(1, Math.round(1000 / fps / vsync));
+    if (prev && now - prev < every * vsync - vsync * .5) return false;
+    prev = now; return true;
+  };
+}
+
+const SLOW = 1000 / 38, FAST = 1000 / 54, MIN = .4;
+const governor = {
+  scale: 1,
+  ceil: 1,
+  avg: 0,
+  calm: 0,
+  cool: 0,
+  subs: new Set(),
+  /** Register a callback that re-sizes its canvas when the scale changes. Returns an unsubscribe. */
+  watch(fn) { this.subs.add(fn); return () => { this.subs.delete(fn); if (!this.subs.size) this.reset(); }; },
+  reset() { this.avg = 0; this.calm = 0; this.cool = 0; },
+  set(s) { s = Math.max(MIN, Math.min(1, s)); if (Math.abs(s - this.scale) < .01) return; this.scale = s; this.cool = 40; this.subs.forEach(f => f()); },
+  sample(dt) {
+    if (!this.subs.size) return;
+    this.avg = this.avg ? this.avg + (dt - this.avg) * .08 : dt;
+    this.ceil = Math.min(1, this.ceil + .0004);                       // a past ceiling lifts over ~15 s
+    if (this.cool > 0) { this.cool--; return; }
+    if (this.avg > SLOW && this.scale > MIN) { this.ceil = Math.max(MIN, this.scale * .95); this.calm = 0; this.set(this.scale * .8); }
+    else if (this.avg < FAST && this.scale < this.ceil) { if (++this.calm > 90) { this.calm = 0; this.set(Math.min(this.ceil, this.scale * 1.12)); } }
+    else this.calm = 0;
+  },
+};
+return { pacer, governor };
+})();
+
+const __core_canvas_loop = (() => {
+const { pacer } = __core_frame_budget;
+/* canvasLoop — the 2D-canvas counterpart of shaderCanvas. Sizes a canvas to
+   the element, tracks the pointer, pauses off-screen and in hidden tabs, and
+   draws one still frame for reduced motion.
+
+   canvasLoop(el, {
+     resize(ctx, W, H, dpr) {},          // canvas pixels
+     draw(ctx, t, mouse) {},             // t in seconds; mouse { x, y, on } in canvas pixels
+     fps: 60,
+   })  returns { canvas, destroy() }                                         */
+
+
+function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  el.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  const mouse = { x: 0, y: 0, on: false };
+  let t = reduced ? stillTime : 0, last = 0, running = false, raf = 0, visible = true;
+
+  const doResize = () => {
+    canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
+    resize?.(ctx, canvas.width, canvas.height, dpr); draw(ctx, t, mouse);
+  };
+  const pace = pacer(fps);
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    if (!pace(now)) return;
+    t += Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+    draw(ctx, t, mouse);
+  };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  // Tracked on the window and tested against the element's box, so content on top never blocks it.
+  const onMove = e => {
+    if (!visible) return;
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { mouse.on = false; return; }
+    mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true;
+  };
+  const onOut = e => { if (!e.relatedTarget) mouse.on = false; };
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
+  const ro = new ResizeObserver(doResize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  doResize(); start();
+  return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+    removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut); canvas.remove(); } };
+}
+return { canvasLoop };
+})();
+
+const __backgrounds_iso_city = (() => {
+const { canvasLoop } = __core_canvas_loop;
+/* Iso City — an isometric field of blocks rising and falling in slow
+   waves, like a city breathing or a 3D equaliser. Tall blocks warm toward
+   the accent colour. Blocks under the cursor lift up and settle back as it
+   passes. (canvas 2D)
+
+   isoCity(el, { bg: "#0E0E12", top: "#2A2A33", accent: "#EE4B2B", tile: 64, height: 1 })   */
+
+
+function isoCity(el, { bg = "#0E0E12", top = "#2A2A33", accent = "#EE4B2B", tile = 64, height = 1, speed = 1 } = {}) {
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const T0 = hex(top), A = hex(accent);
+  const cache = new Map();                                    // colour strings, 25 warmth steps per face
+  const shade = (k, f) => { const key = Math.round(k * 24) * 4 + f; let c = cache.get(key);
+    if (!c) { const q = Math.round(k * 24) / 24; c = `rgb(${T0.map((v, i) => Math.round((v + (A[i] - v) * q) * f)).join(",")})`; cache.set(key, c); } return c; };
+  let W = 1, H = 1, dpr = 1, N = 0, tw = 64, th = 32, lift = null, lastT = 0;
+
+  return canvasLoop(el, {
+    resize(ctx, w, h, d) {
+      W = w; H = h; dpr = d; tw = tile * d; th = tw / 2;
+      N = Math.ceil((W / tw + H / th)) + 4;
+      lift = new Float32Array(N * N);
+    },
+    draw(ctx, t, m) {
+      const dt = t > lastT ? Math.min(.05, t - lastT) : 0; lastT = t;
+      const T = t * speed, cx = W / 2, cy = H / 2 - (N * th) / 2;
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      let mi = -99, mj = -99;
+      if (m.on) {                                               // the cursor in grid coordinates, on the ground plane
+        const u = (m.x - cx) / (tw / 2), v = (m.y - cy) / (th / 2);
+        mi = (v + u) / 2; mj = (v - u) / 2;
+      }
+      const hs = th * 2.2 * height;
+      for (let s = 0; s < 2 * N - 1; s++) {                     // back to front, one diagonal at a time
+        for (let i = Math.max(0, s - N + 1); i <= Math.min(s, N - 1); i++) {
+          const j = s - i, sx = cx + (i - j) * tw / 2, sy = cy + (i + j) * th / 2;
+          if (sx < -tw || sx > W + tw || sy < -th * 2 || sy > H + hs + th * 2) continue;
+          const k = i + j * N;
+          const near = m.on ? Math.exp(-((i - mi) ** 2 + (j - mj) ** 2) / 5) : 0;
+          lift[k] += (near - lift[k]) * Math.min(1, dt * (near > lift[k] ? 10 : 2.5));
+          const wave = .5 + .25 * Math.sin(i * .45 + T * 1.1) + .25 * Math.sin(j * .38 - T * .8 + Math.sin(i * .2 + T * .3));
+          const hgt = (.08 + Math.pow(wave, 2.2) * .8 + lift[k] * .9) * hs;
+          const warm = Math.min(1, Math.max(0, (hgt / hs - .35) * 1.5));
+          const y = sy - hgt;
+          ctx.fillStyle = shade(warm, .62);                     // left face
+          ctx.beginPath(); ctx.moveTo(sx - tw / 2, y + th / 2); ctx.lineTo(sx, y + th); ctx.lineTo(sx, sy + th); ctx.lineTo(sx - tw / 2, sy + th / 2); ctx.fill();
+          ctx.fillStyle = shade(warm, .42);                     // right face
+          ctx.beginPath(); ctx.moveTo(sx + tw / 2, y + th / 2); ctx.lineTo(sx, y + th); ctx.lineTo(sx, sy + th); ctx.lineTo(sx + tw / 2, sy + th / 2); ctx.fill();
+          ctx.fillStyle = shade(warm, 1);                       // top
+          ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx + tw / 2, y + th / 2); ctx.lineTo(sx, y + th); ctx.lineTo(sx - tw / 2, y + th / 2); ctx.fill();
+        }
+      }
+    },
+  });
+}
+return { isoCity };
+})();
+
+const { isoCity } = __backgrounds_iso_city;
+
+const stage = document.getElementById("stage");
+(el => isoCity(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>
