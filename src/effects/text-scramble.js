@@ -7,8 +7,11 @@
 import { inView, reduced } from "../core/util.js";
 
 const GLYPHS = "!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-const graphemes = s => (seg ? [...seg.segment(s)].map(x => x.segment) : [...s]);
+let seg;   // made on first use: creating a Segmenter loads locale data, so it stays off the page-load path
+const graphemes = s => {
+  if (seg === undefined) seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  return seg ? [...seg.segment(s)].map(x => x.segment) : [...s];
+};
 
 export function textScramble(el, { trigger = "view", duration = 900, glyphs = GLYPHS } = {}) {
   const final = el.textContent;

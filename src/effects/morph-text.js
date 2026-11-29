@@ -24,12 +24,13 @@ export function morphText(el, { words, hold = 1500, morph = 1100, align = "cente
   const a = mk(), b = mk();
   let i = 0;
   // Reserve the widest word's width (no layout shift when words change); re-measure once fonts load.
+  // All words are measured in one layout pass, in the next frame, so setup never forces extra layouts.
   const reserve = () => {
-    const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap"; el.append(probe);
-    el.style.minWidth = Math.ceil(Math.max(...words.map(w => { probe.textContent = w; return probe.getBoundingClientRect().width; }))) + "px";
-    probe.remove();
+    const probes = words.map(w => { const p = document.createElement("span"); p.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap"; p.textContent = w; el.append(p); return p; });
+    el.style.minWidth = Math.ceil(Math.max(...probes.map(p => p.getBoundingClientRect().width))) + "px";
+    probes.forEach(p => p.remove());
   };
-  reserve(); document.fonts?.ready.then(reserve);
+  requestAnimationFrame(reserve); document.fonts?.ready.then(() => requestAnimationFrame(reserve));
   a.textContent = words[0]; b.textContent = words[1 % words.length]; b.style.opacity = "0";
   if (reduced() || words.length < 2) {
     const id = setInterval(() => { i = (i + 1) % words.length; a.textContent = words[i]; }, hold + morph);

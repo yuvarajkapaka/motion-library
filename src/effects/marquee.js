@@ -23,11 +23,16 @@ export function marquee(el, { speed = 60, gap = 40, scrollBoost = 1, lean = true
   w = track.scrollWidth / 2;
 
   if (reduced()) return { destroy() {} };
-  let x = 0, skew = 0, v = 0, lastY = scrollY, prev = 0, raf = 0, dir = -1;
+  // The scroll position is read in a scroll listener, never inside the frame loop: reading it there
+  // forces a layout every frame while anything else on the page is changing.
+  let sy = scrollY;
+  const onScroll = () => { sy = scrollY; };
+  addEventListener("scroll", onScroll, { passive: true });
+  let x = 0, skew = 0, v = 0, lastY = sy, prev = 0, raf = 0, dir = -1;
   const tick = now => {
     raf = requestAnimationFrame(tick);
     const dt = Math.min((now - (prev || now)) / 1000, .05); prev = now;
-    const dy = scrollY - lastY; lastY = scrollY;
+    const dy = sy - lastY; lastY = sy;
     v += (dy / Math.max(dt, .001) - v) * .1;               // smoothed scroll speed (px/s)
     if (Math.abs(v) > 30) dir = v > 0 ? -1 : 1;              // scroll direction steers the band
     x += dir * (speed + Math.abs(v) * .25 * scrollBoost) * dt;
@@ -36,10 +41,10 @@ export function marquee(el, { speed = 60, gap = 40, scrollBoost = 1, lean = true
     track.style.transform = `translate3d(${x}px,0,0) skewX(${skew}deg)`;
   };
   let on = false;
-  const start = () => { if (on || document.hidden) return; on = true; prev = 0; lastY = scrollY; raf = requestAnimationFrame(tick); };
+  const start = () => { if (on || document.hidden) return; on = true; prev = 0; lastY = sy; raf = requestAnimationFrame(tick); };
   const stop = () => { on = false; cancelAnimationFrame(raf); };
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: "100px 0px" }); io.observe(el);
   const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
   const ro = new ResizeObserver(() => { w = track.scrollWidth / 2; }); ro.observe(el);
-  return { destroy() { stop(); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", onVis); } };
+  return { destroy() { stop(); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", onVis); removeEventListener("scroll", onScroll); } };
 }

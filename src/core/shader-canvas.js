@@ -4,7 +4,9 @@
 
    Handles: canvas sizing + device pixel ratio, a pointer that eases
    toward the cursor, pausing when off-screen or the tab is hidden,
-   and prefers-reduced-motion (renders a single still frame).
+   prefers-reduced-motion (renders a single still frame), and a lost
+   GPU context (phones drop them under memory pressure): the canvas fades
+   out to the element's CSS background and rebuilds if the context returns.
 
    Uniforms always available to the shader:
      uniform float uTime;   // seconds
@@ -33,18 +35,14 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
 
   // Compile without waiting. With KHR_parallel_shader_compile the GPU compiles in the background and
   // we poll once per frame, so a big shader never freezes the page; without it, this behaves as before.
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const vs = sh(gl.VERTEX_SHADER, VERT);
-  const fs = sh(gl.FRAGMENT_SHADER, "precision highp float;\nuniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uHover;\n" + frag);
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
-
-  const U = {}; const uloc = n => (U[n] ??= gl.getUniformLocation(prog, n));
-  const pending = { ...uniforms };
-  let ready = false, dead = false;
+  const FRAG = "precision highp float;\nuniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uHover;\n" + frag;
+  const sh = (type, src) => { const s = gl.createShader(type); if (!s) return null; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  let vs = null, fs = null, prog = null, parallel = null, U = {}, ready = false, dead = false, poll = 0;
+  const vals = { ...uniforms };   // the latest value of every uniform, re-sent after a rebuild
+  const uloc = n => (U[n] ??= gl.getUniformLocation(prog, n));
   const setU = (name, v) => {
-    if (!ready) { pending[name] = v; return; }
+    vals[name] = v;
+    if (!ready) return;
     const l = uloc(name); if (l == null) return;
     if (typeof v === "string") v = hexToRgb(v);
     if (typeof v === "number") gl.uniform1f(l, v);
@@ -82,7 +80,7 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
   const stop = () => { running = false; cancelAnimationFrame(raf); };
 
   const finish = () => {
-    if (dead) return;
+    if (dead || gl.isContextLost()) return;
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
       console.error(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(prog));
       el.classList.add("motion-no-gl"); canvas.remove(); return;
@@ -92,13 +90,26 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ready = true;
-    Object.entries(pending).forEach(([k, v]) => setU(k, v));
+    ready = true; el.classList.remove("motion-no-gl");
+    Object.entries(vals).forEach(([k, v]) => setU(k, v));
     resize(); draw(); start();
   };
-  let poll = 0;
-  const wait = () => { if (dead) return; if (gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) finish(); else poll = requestAnimationFrame(wait); };
-  if (parallel) poll = requestAnimationFrame(wait); else finish();
+  const wait = () => { if (dead || gl.isContextLost()) return; if (gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) finish(); else poll = requestAnimationFrame(wait); };
+  const build = () => {
+    ready = false; U = {};
+    if (gl.isContextLost()) return;                      // wait for "webglcontextrestored"
+    vs = sh(gl.VERTEX_SHADER, VERT); fs = sh(gl.FRAGMENT_SHADER, FRAG); prog = gl.createProgram();
+    if (!vs || !fs || !prog) { el.classList.add("motion-no-gl"); return; }
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    parallel = gl.getExtension("KHR_parallel_shader_compile");
+    if (parallel) poll = requestAnimationFrame(wait); else finish();
+  };
+  // The GPU context can be taken away (memory pressure, a driver reset). Fade out to the CSS background
+  // instead of throwing, and rebuild everything if the browser gives the context back.
+  const onLost = e => { e.preventDefault(); stop(); cancelAnimationFrame(poll); ready = false; shown = false; canvas.style.opacity = "0"; };
+  const onRestored = () => { if (!dead) build(); };
+  canvas.addEventListener("webglcontextlost", onLost); canvas.addEventListener("webglcontextrestored", onRestored);
+  build();
 
   // The pointer is tracked on the window and tested against the element's box, so content layered on
   // top of the background (headings, buttons) never blocks the cursor effect.
@@ -123,6 +134,7 @@ export function shaderCanvas(el, { frag, uniforms = {}, dpr = 1.5, speed = 1, po
     set(name, v) { setU(name, v); if (!running) draw(); },
     destroy() {
       dead = true; cancelAnimationFrame(poll);
+      canvas.removeEventListener("webglcontextlost", onLost); canvas.removeEventListener("webglcontextrestored", onRestored);
       stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
       removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut);
       gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.remove();

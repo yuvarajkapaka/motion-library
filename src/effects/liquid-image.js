@@ -22,7 +22,7 @@ void main(){
 }`;
 
 export function liquidImage(img, { strength = 1, radius = .45, rgb = 1 } = {}) {
-  if (reduced()) return { destroy() {} };
+  if (reduced() || !finePointer()) return { destroy() {} };   // it only answers a mouse, so touch screens skip the GPU work
   const host = img.parentElement;
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   const canvas = document.createElement("canvas");
@@ -31,8 +31,10 @@ export function liquidImage(img, { strength = 1, radius = .45, rgb = 1 } = {}) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: false });
   if (!gl) return { destroy() {} };
   host.append(canvas);
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog); gl.useProgram(prog);
+  const sh = (t, s) => { const o = gl.createShader(t); if (!o) return null; gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG), prog = gl.createProgram();
+  if (!vs || !fs || !prog) { canvas.remove(); return { destroy() {} }; }   // context already lost: the plain image stays
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(prog, n);
@@ -65,10 +67,12 @@ export function liquidImage(img, { strength = 1, radius = .45, rgb = 1 } = {}) {
     canvas.style.opacity = hover > .002 ? "1" : "0";
     raf = busy ? requestAnimationFrame(tick) : 0;
   };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const kick = () => { if (!raf && ready) raf = requestAnimationFrame(tick); };
+  // If the GPU context is taken away, step aside: the untouched image underneath is the fallback.
+  canvas.addEventListener("webglcontextlost", () => { ready = false; cancelAnimationFrame(raf); raf = 0; canvas.style.opacity = "0"; });
   const onMove = e => { const b = host.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width; ty = (e.clientY - b.top) / b.height; hoverT = 1; kick(); };
   const onLeave = () => { hoverT = 0; kick(); };
-  if (finePointer()) { host.addEventListener("pointermove", onMove); host.addEventListener("pointerleave", onLeave); }
+  host.addEventListener("pointermove", onMove); host.addEventListener("pointerleave", onLeave);
   img.complete && img.naturalWidth ? upload() : img.addEventListener("load", upload, { once: true });
   const ro = new ResizeObserver(() => ready && resize()); ro.observe(host);
   return { destroy() { cancelAnimationFrame(raf); ro.disconnect(); host.removeEventListener("pointermove", onMove); host.removeEventListener("pointerleave", onLeave); canvas.remove(); } };
