@@ -1,9 +1,11 @@
-/* Preloader — covers the page while it loads, then lifts away. Three styles:
+/* Preloader — covers the page while it loads, then lifts away. Seven styles:
      "counter": a big 0→100 counter and a progress line; the cover lifts off like a curtain
      "split":   your name or logo in the centre; the cover splits into two panels that part
      "stroke":  an SVG mark draws itself, then the cover fades and shrinks away
      "bars":    the cover is a row of columns; the label rises, then the columns lift away one by one
      "fill":    your label in outline fills with the accent from the bottom up, then the cover slides up
+     "ring":    a ring draws itself around the percentage, then the cover closes into the centre
+     "liquid":  the screen fills with accent-coloured water, its wavy surface rising with the load
    It follows the real page load (fonts + images) but never shows for more than
    `maxWait` ms, and only once per browser session by default.
 
@@ -63,6 +65,30 @@ export function preloader({ style = "counter", label = "", color = "#0E0E0E", in
     const f = root.querySelector("[data-f]");
     progressTo = p => { f.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`; };
     finish = async () => { await root.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 1000, delay: 150, easing: EASE.wipe, fill: "forwards" }).finished; };
+  } else if (style === "ring") {
+    root.style.background = color;
+    root.innerHTML = `<div style="position:relative;place-self:center;display:grid;place-items:center;width:min(42vw,220px);aspect-ratio:1">
+      <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <circle data-r cx="50" cy="50" r="46" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/></svg>
+      <span data-n style="font:800 clamp(30px,6vw,48px)/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em">0</span>
+      ${label ? `<span style="position:absolute;top:calc(100% + 18px);font:500 13px system-ui;opacity:.7;white-space:nowrap">${label}</span>` : ""}</div>`;
+    const ring = root.querySelector("[data-r]"), n = root.querySelector("[data-n]");
+    progressTo = p => { ring.style.strokeDashoffset = 1 - p; n.textContent = Math.round(p * 100); };
+    finish = async () => {                                                  // the ring drops away, then the cover closes into the centre
+      root.firstElementChild.animate([{ transform: "none", opacity: 1 }, { transform: "scale(.7)", opacity: 0 }], { duration: 450, easing: EASE.wipe, fill: "forwards" });
+      const R = Math.hypot(innerWidth, innerHeight) / 2 + 20;
+      await root.animate([{ clipPath: `circle(${R}px at 50% 50%)` }, { clipPath: "circle(0px at 50% 50%)" }], { duration: 900, delay: 180, easing: EASE.wipe, fill: "forwards" }).finished;
+    };
+  } else if (style === "liquid") {
+    root.style.background = color;
+    root.innerHTML = `<style>@keyframes mx-liq { to { transform: translateX(-50%); } }</style>
+      <div data-liq style="position:absolute;left:0;right:0;bottom:0;height:calc(100% + 40px);display:flex;flex-direction:column;transform:translateY(100%)">
+      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" style="display:block;flex:none;width:200%;height:40px;animation:mx-liq 2.4s linear infinite"><path d="M0 20Q150 0 300 20T600 20T900 20T1200 20V40H0Z" fill="${accent}"/></svg>
+      <div style="flex:1;margin-top:-1px;background:${accent}"></div></div>
+      <div style="position:relative;place-self:center;font:900 clamp(44px,10vw,150px)/1 system-ui;letter-spacing:-.03em;white-space:nowrap">${label || "Loading"}</div>`;
+    const liq = root.querySelector("[data-liq]");
+    progressTo = p => { liq.style.transform = `translateY(${((1 - p) * 100).toFixed(2)}%)`; };   // the water level is the progress
+    finish = async () => { await root.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 950, delay: 200, easing: EASE.wipe, fill: "forwards" }).finished; };
   } else {
     root.style.background = color; root.style.alignContent = "end"; root.style.padding = "clamp(16px,3vw,44px)";
     root.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end"><span style="font:500 13px system-ui;opacity:.7">${label}</span>

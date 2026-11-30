@@ -1,0 +1,10 @@
+/* Pink City (light): Sandstone pink, deep rani and old gold. Festive, crafted, Indian.
+   Text 15.4:1, muted 5.9:1, accent 5.2:1 on the background. */
+:root {
+  --bg: #FBF0EA;
+  --surface: #F3DBCF;
+  --ink: #2C1416;
+  --muted: #7A5257;
+  --accent: #C2185B;
+  --accent2: #A66F00;
+}

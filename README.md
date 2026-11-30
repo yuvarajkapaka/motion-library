@@ -13,13 +13,14 @@ Open http://127.0.0.1:8091. The gallery previews every piece live. Backgrounds c
 
 ## Single files (`standalone/`)
 
-Every piece also exists as its own HTML file, sorted into folders. Open `standalone/index.html`, or double-click any file. No server is needed, and each file has its code, styles and images inside, so you can copy one anywhere or send it to someone.
+Every piece also exists as its own HTML file, sorted into folders. Open `standalone/gallery.html` to see the whole gallery in one page without a server, `standalone/index.html` for the list, or double-click any file. No server is needed, and each file has its code, styles and images inside, so you can copy one anywhere or send it to someone.
 
 ```
 standalone/
+  gallery.html                the whole gallery in one page (needs ../assets beside it)
   index.html                  list of everything
-  backgrounds/*.html          63 full-screen backgrounds (press H to hide the info panel)
-  effects/*.html              81 effect demos, one per file
+  backgrounds/*.html          69 full-screen backgrounds (press H to hide the info panel)
+  effects/*.html              88 effect demos, one per file
   loaders/                    preloaders and page transitions
   colours/palette-tools.html  generator and curated palettes
   colours/palettes/*.css      one CSS file per palette
@@ -96,6 +97,12 @@ The folder is generated from the gallery. After adding or changing a piece, rebu
 | `warp-grid.js` | Grid lines on springs, bent by wandering gravity wells and the cursor (canvas 2D) | `warpGrid(el, { bg, line, accent, gap, pull })` |
 | `harmonograph.js` | Pendulum-drawn figures in light that wind down and give way to the next (canvas 2D) | `harmonograph(el, { bg, colors: [a, b], decay, width })` |
 | `iso-city.js` | Isometric blocks rising and falling in waves; blocks lift under the cursor (canvas 2D) | `isoCity(el, { bg, top, accent, tile, height })` |
+| `sakura.js` | Cherry blossom petals spinning and flipping down a dusk sky; the cursor is a breeze (canvas 2D) | `sakura(el, { sky: [a, b], petals: [a, b], count, wind })` |
+| `lightning.js` | Storm clouds and rain; forked bolts light the clouds from inside, and strike at the cursor on hover | `lightning(el, { sky, cloud, bolt, every, rain })` |
+| `paper-waves.js` | Layers of cut paper with wavy edges and soft shadows under a low sun; the cursor lifts the paper (canvas 2D) | `paperWaves(el, { from, to, sky, sun, layers })` |
+| `bauhaus.js` | A grid of primary-colour geometric tiles that turn and swap shape; tiles turn under the cursor (canvas 2D) | `bauhaus(el, { colors: [...], paper, tiles, every })` |
+| `plasma.js` | Classic demoscene plasma in a three-colour palette, optionally posterised; the cursor drops a ripple | `plasma(el, { colors: [a, b, c], scale, bands })` |
+| `shoreline.js` | A beach from above: swell rolling in, foam lace washing up and leaving wet sand; the cursor pulls the water | `shoreline(el, { sand, shallow, deep, foam })` |
 
 Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader ones also return `set(uniform, value)` for live changes, for example `bg.set("uB", "#00C2FF")`.
 
@@ -182,13 +189,20 @@ Every background takes `speed`. It returns `{ destroy(), canvas }`; the shader o
 | `glide-tooltip.js` | One shared tooltip that glides and reshapes between neighbours | `glideTooltip(targets, { container, delay })` |
 | `blob-morph.js` | Clips any element to a living blob; restless on hover | `blobMorph(el, { points, wobble, speed })` |
 | `eyes.js` | Eyes that follow the cursor, blink, and glance around when it leaves | `eyes(container, { eyes: "[data-eye]" })` |
+| `buddies.js` | Sixteen SVG characters (blob, ghost, cat, robot, chick, cloud, mushroom, frog, bunny, panda, penguin, whale, cactus, owl, octopus, onigiri) that watch the cursor, grin on hover, jump and pop hearts on click, wiggle when stroked, and doze off when the page is idle | `buddies(container, { sleep, hearts })` with `<span data-buddy="cat" data-color="#hex">` |
+| `like-button.js` | A heart that squashes, fills, throws a ring and dots, and rolls the count up; a real toggle with aria-pressed | `likeButton(btn, { color, count })` |
+| `theme-toggle.js` | Day/night switch: the sun rolls into a moon, the sky darkens, stars blink on; role="switch" | `themeToggle(btn, { dark, onChange })` returns `{ set(dark) }` |
+| `star-rating.js` | Stars ripple on hover with a word per score; the clicked star pops and sparks; one keyboard slider | `starRating(el, { stars, value, color, labels, onChange })` |
+| `float-label.js` | Labels float up on focus, the underline grows from the click point, invalid fields shake and turn red | `floatLabel(fields, { color })` |
+| `range-slider.js` | Native range input with a value bubble that rides the thumb and swings with your speed | `rangeSlider(input, { color, format })` |
+| `sparkles.js` | Four-point stars twinkling in and out around an element, faster on hover | `sparkles(el, { colors, rate, size, hover })` |
 
 ## Loaders and page transitions (`src/loaders/`)
 
 | File | What it does | Call |
 |---|---|---|
-| `preloader.js` | Covers the page while it loads (follows real image and font loading, capped at `maxWait`), once per session. Styles: `counter`, `split`, `stroke`, `bars`, `fill` | `preloader({ style, label, color, accent, svgPath })` returns `{ done }` |
-| `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`, `blinds`, `pixels`, `curve`, `doors`, `slices`, `diamond` (grows from the click point). Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
+| `preloader.js` | Covers the page while it loads (follows real image and font loading, capped at `maxWait`), once per session. Styles: `counter`, `split`, `stroke`, `bars`, `fill`, `ring`, `liquid` | `preloader({ style, label, color, accent, svgPath })` returns `{ done }` |
+| `page-transition.js` | Cover, navigate, reveal between pages of a multi-page site. Styles: `wipe`, `circle` (grows from the click point), `stack`, `blinds`, `pixels`, `curve`, `doors`, `slices`, `diamond` (grows from the click point), `wave`, `shutter`. Put it on every page. | `pageTransition({ style, color, accent })` returns `{ cover(x, y), uncover() }` |
 
 Effects that play once return `{ play() }` for replaying; continuous ones return `{ destroy() }`.
 
@@ -198,7 +212,7 @@ Every palette uses the same six roles, written as CSS variables: `--bg`, `--surf
 
 | File | What it gives you |
 |---|---|
-| `palettes.js` | `PALETTES`: 36 curated palettes (light and dark), each with a name, mood and the six roles. Every `muted` passes 4.5:1 on its background. |
+| `palettes.js` | `PALETTES`: 42 curated palettes (light and dark), each with a name, mood and the six roles. Every `muted` passes 4.5:1 on its background. |
 | `color.js` | Tools that work in OKLCH, so steps look even to the eye: `harmony(hex, model)` (monochrome, analogous, complementary, split, triadic, tetradic), `scale(hex)` (50 to 950), `rolePalette(hex, { mode })` (all six roles from one colour, with readable text guaranteed), `contrast(a, b)`, `grade(ratio)`, `ensureContrast(hex, bg, 4.5)`, `toCSS(palette)`, `applyPalette(palette, el)`. |
 
 ```js
@@ -213,7 +227,7 @@ applyPalette(rolePalette("#2340D9", { mode: "dark" }));     // or one built from
 
 | File | What it gives you |
 |---|---|
-| `pairings.js` | `PAIRINGS`: 28 free Google Fonts pairings (display + text), including bilingual Telugu, Tamil, Kannada and Hindi pairs with English. `loadPairing(p)` adds the stylesheet and sets `--font-display` and `--font-text`; `pairingCSS(p)` gives CSS to paste. |
+| `pairings.js` | `PAIRINGS`: 32 free Google Fonts pairings (display + text), including bilingual Telugu, Tamil, Kannada, Malayalam, Bengali and Hindi pairs with English. `loadPairing(p)` adds the stylesheet and sets `--font-display` and `--font-text`; `pairingCSS(p)` gives CSS to paste. |
 | `type-scale.js` | `typeScale({ base: [16, 19], ratio: [1.2, 1.333] })`: fluid font sizes with `clamp()`, a smaller ratio on phones and a larger one on desktop. `typeScaleCSS(...)` gives `--step--2` to `--step-6`. `RATIOS` lists the classic ratios. |
 
 ## Example

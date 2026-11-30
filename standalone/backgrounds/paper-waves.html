@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Waves · Motion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #0E0E0E; color: #fff; }
+#stage { position: fixed; inset: 0; }
+.overlay-demo { background: linear-gradient(135deg, #1b1b1b, #0b0b0b); display: grid; place-items: center; font: italic 400 26px "Newsreader", Georgia, serif; color: rgba(255,255,255,.7); }
+.info { position: fixed; left: 20px; bottom: 20px; z-index: 5; width: min(560px, calc(100% - 40px)); box-sizing: border-box; padding: 16px 18px; border-radius: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: 400 14px/1.5 "Archivo", system-ui, sans-serif; transition: opacity .3s, translate .45s cubic-bezier(.16,1,.3,1); }
+.info.hide { opacity: 0; translate: 0 14px; pointer-events: none; }
+.info h1 { margin: 0 0 6px; font: 900 36px/.9 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.info p { margin: 0 0 10px; color: rgba(255,255,255,.75); }
+.info code { display: block; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: #FFB7A6; font: 500 12.5px/1.4 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar a, .bar button { padding: 7px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: none; color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover { border-color: #fff; }
+.show { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(10,10,12,.6); color: #fff; font: 600 13px "Archivo", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.info.hide ~ .show { opacity: 1; pointer-events: auto; }
+#stage.motion-no-gl::after { content: "WebGL is off in this browser, so this background can't draw. Turn on graphics acceleration in your browser settings and reload."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 16px/1.5 "Archivo", system-ui, sans-serif; color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="info" id="info">
+  <h1>Paper Waves</h1>
+  <p>Layers of cut paper stacked to the horizon, each edge a slow wave of its own, each casting a soft shadow on the one behind, under a low sun. The cursor lifts the paper.</p>
+  <code>paperWaves(el, { from: &quot;#FFC9A8&quot;, to: &quot;#2E1846&quot;, layers: 7 })</code>
+  <div class="bar"><a href="../index.html">All motions</a><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+<button class="show" type="button" id="show">Show info</button>
+<script>
+const __core_frame_budget = (() => {
+/* Frame budget — shared by every animated canvas in the library.
+
+   pacer(fps)  Steady frame pacing. On a 120/144/165 Hz screen a background does
+               not need to redraw every refresh; this picks a whole number of
+               refreshes per draw (165 Hz at fps 60 draws every 3rd refresh, 55 fps,
+               evenly spaced) instead of the uneven 3-3-2 rhythm a plain timer gives.
+               When frames are already slow it never skips any.
+
+   governor    Every shader canvas on the page draws in the same browser frame, so
+               slow frames mean the GPU is over budget for all of them together.
+               When frames run slow, every canvas renders at a lower resolution
+               (CSS still stretches it to full size); when there is headroom again,
+               resolution climbs back. A scale that proved too slow becomes a
+               ceiling that lifts slowly, so it settles instead of oscillating.      */
+
+let vsync = 1000 / 60;            // estimated refresh interval, ms
+let lastTick = 0;
+
+/** Call once per animation frame (extra calls in the same frame are ignored). */
+function tick(now) {
+  if (now === lastTick) return false;
+  const dt = lastTick ? now - lastTick : 0; lastTick = now;
+  if (!dt || dt > 250) return false;               // first frame, or the tab was away
+  // Drop quickly toward the shortest interval seen, rise very slowly (the screen may change).
+  vsync = dt < vsync ? vsync * .7 + dt * .3 : vsync + (dt - vsync) * .002;
+  governor.sample(dt);
+  return true;
+}
+
+function pacer(fps = 60) {
+  let prev = 0;
+  return now => {                                  // true when this frame should draw
+    tick(now);
+    if (!fps || fps >= 240) { prev = now; return true; }
+    const every = Math.max(1, Math.round(1000 / fps / vsync));
+    if (prev && now - prev < every * vsync - vsync * .5) return false;
+    prev = now; return true;
+  };
+}
+
+const SLOW = 1000 / 38, FAST = 1000 / 54, MIN = .4;
+const governor = {
+  scale: 1,
+  ceil: 1,
+  avg: 0,
+  calm: 0,
+  cool: 0,
+  subs: new Set(),
+  /** Register a callback that re-sizes its canvas when the scale changes. Returns an unsubscribe. */
+  watch(fn) { this.subs.add(fn); return () => { this.subs.delete(fn); if (!this.subs.size) this.reset(); }; },
+  reset() { this.avg = 0; this.calm = 0; this.cool = 0; },
+  set(s) { s = Math.max(MIN, Math.min(1, s)); if (Math.abs(s - this.scale) < .01) return; this.scale = s; this.cool = 40; this.subs.forEach(f => f()); },
+  sample(dt) {
+    if (!this.subs.size) return;
+    this.avg = this.avg ? this.avg + (dt - this.avg) * .08 : dt;
+    this.ceil = Math.min(1, this.ceil + .0004);                       // a past ceiling lifts over ~15 s
+    if (this.cool > 0) { this.cool--; return; }
+    if (this.avg > SLOW && this.scale > MIN) { this.ceil = Math.max(MIN, this.scale * .95); this.calm = 0; this.set(this.scale * .8); }
+    else if (this.avg < FAST && this.scale < this.ceil) { if (++this.calm > 90) { this.calm = 0; this.set(Math.min(this.ceil, this.scale * 1.12)); } }
+    else this.calm = 0;
+  },
+};
+return { pacer, governor };
+})();
+
+const __core_canvas_loop = (() => {
+const { pacer } = __core_frame_budget;
+/* canvasLoop — the 2D-canvas counterpart of shaderCanvas. Sizes a canvas to
+   the element, tracks the pointer, pauses off-screen and in hidden tabs, and
+   draws one still frame for reduced motion.
+
+   canvasLoop(el, {
+     resize(ctx, W, H, dpr) {},          // canvas pixels
+     draw(ctx, t, mouse) {},             // t in seconds; mouse { x, y, on } in canvas pixels
+     fps: 60,
+   })  returns { canvas, destroy() }                                         */
+
+
+function canvasLoop(el, { resize, draw, fps = 60, dpr: maxDpr = 2, stillTime = 3 } = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", pointerEvents: "none" });
+  el.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  const mouse = { x: 0, y: 0, on: false };
+  let t = reduced ? stillTime : 0, last = 0, running = false, raf = 0, visible = true;
+
+  const doResize = () => {
+    canvas.width = Math.max(1, Math.round(el.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(el.clientHeight * dpr));
+    resize?.(ctx, canvas.width, canvas.height, dpr); draw(ctx, t, mouse);
+  };
+  const pace = pacer(fps);
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    if (!pace(now)) return;
+    t += Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+    draw(ctx, t, mouse);
+  };
+  const start = () => { if (running || reduced || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  // Tracked on the window and tested against the element's box, so content on top never blocks it.
+  const onMove = e => {
+    if (!visible) return;
+    const b = el.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { mouse.on = false; return; }
+    mouse.x = (e.clientX - b.left) * dpr; mouse.y = (e.clientY - b.top) * dpr; mouse.on = true;
+  };
+  const onOut = e => { if (!e.relatedTarget) mouse.on = false; };
+  if (!reduced) { addEventListener("pointermove", onMove, { passive: true }); document.addEventListener("pointerout", onOut); }
+  const ro = new ResizeObserver(doResize); ro.observe(el);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }); io.observe(el);
+  const onVis = () => (document.hidden ? stop() : start()); document.addEventListener("visibilitychange", onVis);
+  doResize(); start();
+  return { canvas, destroy() { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
+    removeEventListener("pointermove", onMove); document.removeEventListener("pointerout", onOut); canvas.remove(); } };
+}
+return { canvasLoop };
+})();
+
+const __backgrounds_paper_waves = (() => {
+const { canvasLoop } = __core_canvas_loop;
+/* Paper Waves — layers of cut paper stacked from the horizon to the front,
+   each edge a slow wave of its own, every layer casting a soft shadow on
+   the one behind it. A low sun glows in the sky. The cursor lifts the
+   paper near it. (canvas 2D)
+
+   paperWaves(el, { from: "#FFC9A8", to: "#2E1846", sky: "#FFF1E6", layers: 7 })   */
+
+
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+
+function paperWaves(el, { from = "#FFC9A8", to = "#2E1846", sky = "#FFF1E6", sun = "#FFE2C6", layers = 7, amplitude = 1, speed = 1 } = {}) {
+  let W = 1, H = 1, dpr = 1, cols = [], seeds = [], mx = .5, lift = 0, skyGrad = null;
+  return canvasLoop(el, {
+    dpr: 1.5,
+    resize(ctx, w, h, d) {
+      W = w; H = h; dpr = d;
+      cols = Array.from({ length: layers }, (_, i) => mix(from, to, Math.pow(i / Math.max(1, layers - 1), .9)));
+      seeds = Array.from({ length: layers }, () => [Math.random() * 6.28, Math.random() * 6.28, .75 + Math.random() * .5]);
+      skyGrad = ctx.createLinearGradient(0, 0, 0, H * .7); skyGrad.addColorStop(0, sky); skyGrad.addColorStop(1, mix(sky, from, .45));
+    },
+    draw(ctx, t, m) {
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(W * .68, H * .3, Math.min(W, H) * .11, 0, 6.29); ctx.fill();
+      lift += ((m.on ? 1 : 0) - lift) * .06; if (m.on) mx += (m.x / W - mx) * .1;
+      const step = Math.max(5 * dpr, W / 180);
+      for (let i = 0; i < layers; i++) {
+        const k = i / Math.max(1, layers - 1), base = H * (.36 + k * .56), amp = H * (.045 + k * .03) * amplitude, [a, b, f] = seeds[i];
+        ctx.beginPath(); ctx.moveTo(-10, H + 10);
+        for (let x = -10; x <= W + step + 10; x += step) {
+          const u = x / W;
+          let y = base + Math.sin(u * 6.28 * f * 1.1 + t * .32 * (1 + k * .7) * speed + a) * amp * .62 + Math.sin(u * 6.28 * f * 2.6 - t * .2 * speed + b) * amp * .3;
+          if (lift > .001) y -= lift * amp * 1.5 * Math.exp(-((u - mx) ** 2) / (.01 + k * .012)) * (.35 + k * .9);   // the cursor lifts nearby paper
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W + 10, H + 10); ctx.closePath();
+        ctx.shadowColor = "rgba(25, 8, 35, .32)"; ctx.shadowBlur = 22 * dpr; ctx.shadowOffsetY = -5 * dpr;   // the shadow falls back, onto the layer behind
+        ctx.fillStyle = cols[i]; ctx.fill();
+      }
+      ctx.shadowColor = "transparent";
+    },
+  });
+}
+return { paperWaves };
+})();
+
+const { paperWaves } = __backgrounds_paper_waves;
+
+const stage = document.getElementById("stage");
+(el => paperWaves(el))(stage);
+const info = document.getElementById("info"), toggle = () => info.classList.toggle("hide");
+document.getElementById("hide").addEventListener("click", toggle);
+document.getElementById("show").addEventListener("click", toggle);
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) toggle(); });
+</script>
+</body>
+</html>

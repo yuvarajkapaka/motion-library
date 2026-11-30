@@ -575,9 +575,26 @@ code { font: 500 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
 .fx-eyes { align-content: center; gap: 22px; }
 .demo-eyes { display: flex; gap: 16px; }
 .demo-eyes [data-eye] { width: 110px; aspect-ratio: 1; border-radius: 50%; background: #F7F5F0; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); overflow: hidden; }
+.fx-buddies { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 360px; align-content: center; gap: 26px; padding-top: 56px; background: radial-gradient(60% 55% at 50% 92%, rgba(255, 255, 255, .07), transparent 70%), var(--ink-2); }
+.demo-like { padding: 14px 26px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, .04); color: var(--paper); font: 800 26px var(--display); }
+.demo-like:hover { border-color: rgba(255, 255, 255, .32); }
+.demo-theme { display: grid; justify-items: center; gap: 18px; width: min(100%, 340px); padding: 34px 24px; border-radius: 16px; background: #F4F1EA; color: #1A1A1A; transition: background .6s ease, color .6s ease; }
+.demo-theme.is-dark { background: #10142E; color: #EEF0FF; }
+.demo-theme button { font-size: 24px; }
+.demo-theme-text { display: grid; font: 800 22px var(--display); }
+.demo-theme-text b { grid-area: 1 / 1; text-align: center; transition: opacity .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.demo-theme-text b + b, .demo-theme.is-dark .demo-theme-text b:first-child { opacity: 0; transform: translateY(8px); }
+.demo-theme.is-dark .demo-theme-text b + b { opacity: 1; transform: none; }
+.demo-stars { font-size: 24px; color: var(--paper); }
+.demo-form { display: grid; gap: 22px; width: min(100%, 340px); font-size: 18px; }
+.demo-ranges { display: grid; gap: 22px; width: min(100%, 380px); }
+.demo-ranges label { display: grid; color: var(--mute); font-size: 14px; }
+.demo-spark { color: #FFD447; }
+.demo-buddies { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: clamp(6px, 1.6vw, 26px); width: 100%; max-width: 1180px; }
 
 @media (max-width: 760px) {
   .demo-expand { grid-template-columns: repeat(2, 1fr); height: 520px; }
+  .demo-buddies { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pill-ring, .pill-bars i, .bubble.is-typing i { animation: none; }
@@ -606,6 +623,10 @@ code { font: 500 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
         <div class="fx-info"><h3>Preloader: bars</h3><p>The cover is a row of columns. Your name rises over a progress line, then the columns lift away one after another.</p><code>preloader({ style: "bars", label: "Your name" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="fill">Play fill loader</button></div>
         <div class="fx-info"><h3>Preloader: fill</h3><p>Your name in outline fills with colour from the bottom up as the page loads, then the cover slides away.</p><code>preloader({ style: "fill", label: "Yuvaraj" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="ring">Play ring loader</button></div>
+        <div class="fx-info"><h3>Preloader: ring</h3><p>A ring draws itself around the percentage as the page loads; then it drops away and the cover closes into the centre.</p><code>preloader({ style: "ring", label: "Your name" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="liquid">Play liquid loader</button></div>
+        <div class="fx-info"><h3>Preloader: liquid</h3><p>The screen fills with colour like water, its wavy surface rising with the real load behind your name; then the whole cover slides away.</p><code>preloader({ style: "liquid", label: "Yuvaraj" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wipe">Play wipe</button></div>
         <div class="fx-info"><h3>Page transition: wipe</h3><p>A panel wipes across, the next page loads underneath, and it wipes off the other side.</p><code>pageTransition({ style: "wipe" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="circle">Play circle</button></div>
@@ -624,6 +645,10 @@ code { font: 500 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
         <div class="fx-info"><h3>Page transition: slices</h3><p>Horizontal bars shoot in from alternating sides in two colours, then carry on out the other way.</p><code>pageTransition({ style: "slices", pieces: 5 })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="diamond">Play diamond</button></div>
         <div class="fx-info"><h3>Page transition: diamond</h3><p>A diamond grows from exactly where you clicked until it fills the screen, then shrinks away to the centre.</p><code>pageTransition({ style: "diamond" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wave">Play wave</button></div>
+        <div class="fx-info"><h3>Page transition: wave</h3><p>A panel with a wavy leading edge rolls up over the page, the next page loads underneath, and it carries on up with the wave trailing behind.</p><code>pageTransition({ style: "wave" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="shutter">Play shutter</button></div>
+        <div class="fx-info"><h3>Page transition: shutter</h3><p>Horizontal slats snap shut from the middle outward like a camera shutter, then open again from the edges in.</p><code>pageTransition({ style: "shutter", pieces: 8 })</code></div></article>
     </div>
   </section>
 <script>
@@ -712,12 +737,14 @@ return { reduced, finePointer, EASE, inView, onScrollFrame, split };
 
 const __loaders_preloader = (() => {
 const { reduced, EASE } = __core_util;
-/* Preloader — covers the page while it loads, then lifts away. Three styles:
+/* Preloader — covers the page while it loads, then lifts away. Seven styles:
      "counter": a big 0→100 counter and a progress line; the cover lifts off like a curtain
      "split":   your name or logo in the centre; the cover splits into two panels that part
      "stroke":  an SVG mark draws itself, then the cover fades and shrinks away
      "bars":    the cover is a row of columns; the label rises, then the columns lift away one by one
      "fill":    your label in outline fills with the accent from the bottom up, then the cover slides up
+     "ring":    a ring draws itself around the percentage, then the cover closes into the centre
+     "liquid":  the screen fills with accent-coloured water, its wavy surface rising with the load
    It follows the real page load (fonts + images) but never shows for more than
    `maxWait` ms, and only once per browser session by default.
 
@@ -777,6 +804,30 @@ function preloader({ style = "counter", label = "", color = "#0E0E0E", ink = "#F
     const f = root.querySelector("[data-f]");
     progressTo = p => { f.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`; };
     finish = async () => { await root.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 1000, delay: 150, easing: EASE.wipe, fill: "forwards" }).finished; };
+  } else if (style === "ring") {
+    root.style.background = color;
+    root.innerHTML = `<div style="position:relative;place-self:center;display:grid;place-items:center;width:min(42vw,220px);aspect-ratio:1">
+      <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <circle data-r cx="50" cy="50" r="46" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/></svg>
+      <span data-n style="font:800 clamp(30px,6vw,48px)/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em">0</span>
+      ${label ? `<span style="position:absolute;top:calc(100% + 18px);font:500 13px system-ui;opacity:.7;white-space:nowrap">${label}</span>` : ""}</div>`;
+    const ring = root.querySelector("[data-r]"), n = root.querySelector("[data-n]");
+    progressTo = p => { ring.style.strokeDashoffset = 1 - p; n.textContent = Math.round(p * 100); };
+    finish = async () => {                                                  // the ring drops away, then the cover closes into the centre
+      root.firstElementChild.animate([{ transform: "none", opacity: 1 }, { transform: "scale(.7)", opacity: 0 }], { duration: 450, easing: EASE.wipe, fill: "forwards" });
+      const R = Math.hypot(innerWidth, innerHeight) / 2 + 20;
+      await root.animate([{ clipPath: `circle(${R}px at 50% 50%)` }, { clipPath: "circle(0px at 50% 50%)" }], { duration: 900, delay: 180, easing: EASE.wipe, fill: "forwards" }).finished;
+    };
+  } else if (style === "liquid") {
+    root.style.background = color;
+    root.innerHTML = `<style>@keyframes mx-liq { to { transform: translateX(-50%); } }</style>
+      <div data-liq style="position:absolute;left:0;right:0;bottom:0;height:calc(100% + 40px);display:flex;flex-direction:column;transform:translateY(100%)">
+      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" style="display:block;flex:none;width:200%;height:40px;animation:mx-liq 2.4s linear infinite"><path d="M0 20Q150 0 300 20T600 20T900 20T1200 20V40H0Z" fill="${accent}"/></svg>
+      <div style="flex:1;margin-top:-1px;background:${accent}"></div></div>
+      <div style="position:relative;place-self:center;font:900 clamp(44px,10vw,150px)/1 system-ui;letter-spacing:-.03em;white-space:nowrap">${label || "Loading"}</div>`;
+    const liq = root.querySelector("[data-liq]");
+    progressTo = p => { liq.style.transform = `translateY(${((1 - p) * 100).toFixed(2)}%)`; };   // the water level is the progress
+    finish = async () => { await root.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 950, delay: 200, easing: EASE.wipe, fill: "forwards" }).finished; };
   } else {
     root.style.background = color; root.style.alignContent = "end"; root.style.padding = "clamp(16px,3vw,44px)";
     root.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end"><span style="font:500 13px system-ui;opacity:.7">${label}</span>
@@ -816,7 +867,7 @@ const __loaders_page_transition = (() => {
 const { reduced, EASE } = __core_util;
 /* Page Transition — smooth cover-then-reveal between pages of a normal
    multi-page site. Clicking a same-site link covers the screen, the browser
-   navigates, and the next page uncovers. Nine styles:
+   navigates, and the next page uncovers. Eleven styles:
      "wipe":   a colour panel wipes across, then off the other side
      "circle": a circle grows from the point you clicked until it fills the screen
      "stack":  two panels (accent, then dark) slide up in quick succession
@@ -826,6 +877,8 @@ const { reduced, EASE } = __core_util;
      "doors":  two halves slide in from the sides and meet, then part again
      "slices": horizontal bars shoot in from alternating sides, then carry on out
      "diamond": a diamond grows from the point you clicked, then shrinks away to the centre
+     "wave":   a panel with a wavy leading edge rises over the page, then carries on up
+     "shutter": horizontal slats close from the middle outward, then open from the edges in
    Add this to EVERY page. Links with target="_blank", download, a hash only,
    or data-no-transition are left alone; so are modified clicks (Ctrl/Cmd).
 
@@ -912,6 +965,25 @@ function pageTransition({ style = "wipe", color = "#0E0E0E", accent = "#EE4B2B",
         return a.animate([{ clipPath: d(R) }, { clipPath: d(0) }], opts).finished; },
       shown: ([a]) => { a.style.transform = "none"; a.style.clipPath = ""; },
     },
+    wave: {
+      build: () => {
+        const p = panel(color);
+        Object.assign(p.style, { top: "-80px", bottom: "-80px", background: "none", display: "flex", flexDirection: "column" });
+        const wave = flip => `<svg viewBox="0 0 1200 80" preserveAspectRatio="none" style="display:block;flex:none;width:100%;height:80px${flip ? ";transform:scaleY(-1)" : ""}"><path d="M0 80V40Q150 0 300 40T600 40T900 40T1200 40V80Z" fill="${color}"/></svg>`;
+        p.innerHTML = wave(false) + `<div style="flex:1;margin:-1px 0;background:${color}"></div>` + wave(true);
+        return [p];
+      },
+      cover: ([a]) => a.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { ...opts, duration: duration * 1.15 }).finished,
+      uncover: ([a]) => a.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, duration: duration * 1.15 }).finished,
+    },
+    shutter: {
+      build: () => { const n = pieces || 8; return Array.from({ length: n }, (_, i) => { const p = panel(color);
+        Object.assign(p.style, { top: `${(i / n) * 100}%`, bottom: "auto", height: `calc(${100 / n}% + 1px)`, transform: "scaleY(0)" });
+        p.dataset.d = Math.abs(i - (n - 1) / 2) / ((n - 1) / 2 || 1); return p; }); },     // 0 in the middle, 1 at the edges
+      cover: ps => all(ps.map(p => p.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { ...opts, duration: duration * .7, delay: p.dataset.d * duration * .4 }))),
+      uncover: ps => all(ps.map(p => p.animate([{ transform: "none" }, { transform: "scaleY(0)" }], { ...opts, duration: duration * .7, delay: (1 - p.dataset.d) * duration * .4 }))),
+      shown: ps => ps.forEach(p => { p.style.transform = "none"; }), hidden: ps => ps.forEach(p => { p.style.transform = "scaleY(0)"; }),
+    },
   };
   const S = STYLES[style] || STYLES.wipe;
   const shown = S.shown || (ps => ps.forEach(p => { p.style.transform = "none"; }));
@@ -964,7 +1036,7 @@ const { pageTransition } = __loaders_page_transition;
 document.querySelectorAll("[data-loader]").forEach(b => b.addEventListener("click", () =>
   preloader({ style: b.dataset.loader, label: "Yuvaraj Kapaka", once: false, minTime: 1600 })));
 const PT_COLOR = { stack: "#0E0E0E", blinds: "#F2F0EB" };
-const transitions = Object.fromEntries(["wipe", "circle", "stack", "blinds", "pixels", "curve", "doors", "slices", "diamond"].map(s => [s, pageTransition({ style: s, intercept: false, color: PT_COLOR[s] || "#EE4B2B", accent: "#EE4B2B" })]));
+const transitions = Object.fromEntries(["wipe", "circle", "stack", "blinds", "pixels", "curve", "doors", "slices", "diamond", "wave", "shutter"].map(s => [s, pageTransition({ style: s, intercept: false, color: PT_COLOR[s] || "#EE4B2B", accent: "#EE4B2B" })]));
 document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", async e => {
   const t = transitions[b.dataset.pt];
   await t.cover(e.clientX, e.clientY);

@@ -1,0 +1,10 @@
+/* Monsoon (dark): Wet slate, rain teal and a marigold flash. Moody but warm.
+   Text 15.6:1, muted 7:1, accent 7.4:1 on the background. */
+:root {
+  --bg: #0F1518;
+  --surface: #1A2428;
+  --ink: #E6EEF0;
+  --muted: #8FA3A9;
+  --accent: #3FB6A8;
+  --accent2: #F2B134;
+}

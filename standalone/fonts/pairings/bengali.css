@@ -1,0 +1,7 @@
+/* Bengali and English: Baloo Da 2 with Hind Siliguri. Bilingual Bengali sites; both faces cover Bengali and Latin. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400..800&family=Hind+Siliguri:wght@400;500;600&display=swap");
+
+:root {
+  --font-display: "Baloo Da 2", system-ui, sans-serif;
+  --font-text: "Hind Siliguri", system-ui, sans-serif;
+}

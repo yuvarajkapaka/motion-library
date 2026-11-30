@@ -185,7 +185,7 @@ for (const b of BG) { const f = `backgrounds/${slug(b.name)}.html`; write(f, bac
 for (const fx of FX) { const { title, html } = effectPage(fx); const f = `effects/${kebab(fx.key)}.html`; write(f, html); made.effects.push({ f, name: title }); }
 
 write("loaders/loaders-and-transitions.html", sectionPage("Loaders and transitions", "loaders", blocks.loaders));
-made.loaders.push({ f: "loaders/loaders-and-transitions.html", name: "Preloaders and page transitions", desc: "Five preloaders (counter, split, stroke, bars, fill) and nine page transitions (wipe, circle, stack, blinds, pixels, curve, doors, slices, diamond). Press a button to play each." });
+made.loaders.push({ f: "loaders/loaders-and-transitions.html", name: "Preloaders and page transitions", desc: "Seven preloaders (counter, split, stroke, bars, fill, ring, liquid) and eleven page transitions (wipe, circle, stack, blinds, pixels, curve, doors, slices, diamond, wave, shutter). Press a button to play each." });
 
 write("colours/palette-tools.html", sectionPage("Colour palettes", "colours", blocks.copy + blocks.colours));
 const { PALETTES } = await import(pathToFileURL(join(ROOT, "src/palettes/palettes.js")));
@@ -206,6 +206,19 @@ for (const p of PAIRINGS) write(`fonts/pairings/${p.id}.css`, `/* ${p.name}: ${p
 made.fonts.push({ f: "fonts/font-pairings.html", name: "Font pairings and type scale", desc: `${PAIRINGS.length} pairings as live specimens, plus a fluid type scale you can tune and copy.` });
 made.fonts.push({ f: "fonts/pairings/", name: `${PAIRINGS.length} pairings as CSS files`, desc: "One file per pairing: the Google Fonts import plus --font-display and --font-text." });
 
+/* ---------- the whole gallery as one file: a preview that opens with a double-click ---------- */
+{
+  const app = bundle([join(ROOT, "gallery.js")]).replace(/<\/script/gi, "<\\/script");
+  const html = page                                                           // function replacers: the code is full of "$"
+    .replace('<link rel="stylesheet" href="gallery.css">', () => `<style>\n${css}\n</style>`)
+    .replace('<script type="module" src="gallery.js"></script>', () => "")
+    .replace('<nav><a href="#backgrounds">', () => '<nav><a href="index.html">Files</a><a href="#backgrounds">')
+    .replace("</body>", () => `<script>\n${app}\n</script>\n</body>`);
+  // Images are linked from ../assets rather than inlined: they repeat across the page, and inlining
+  // them made this one file several megabytes. So this page needs the repo's assets folder beside it.
+  write("gallery.html", html.replace(/assets\/([\w-]+)\.(webp|png|jpe?g|svg)/g, "../assets/$1.$2"));
+}
+
 /* ---------- the index ---------- */
 const list = (items, cls = "") => `<ul class="list ${cls}">${items.map(i => `<li><a href="${i.f.replace(/\/$/, "/")}">${esc(i.name)}</a>${i.desc ? `<span>${esc(i.desc)}</span>` : ""}</li>`).join("")}</ul>`;
 write("index.html", `<!DOCTYPE html>
@@ -222,6 +235,8 @@ body { margin: 0; background: var(--ink); color: var(--paper); font: 400 16px/1.
 header { padding: clamp(60px, 9vw, 120px) var(--g) 40px; }
 h1 { margin: 0 0 18px; font: 900 clamp(52px, 8vw, 128px)/.86 "Archivo", "Arial Narrow", sans-serif; font-stretch: 62%; text-transform: uppercase; }
 header p { margin: 0; max-width: 40em; color: rgba(255,255,255,.8); font: italic 400 20px/1.45 "Newsreader", Georgia, serif; }
+header .all { margin-top: 22px; font: 800 16px "Archivo", sans-serif; }
+header .all a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--red); color: var(--ink); text-decoration: none; }
 section { padding: 36px var(--g); border-top: 1px solid var(--hair); }
 h2 { margin: 0 0 18px; font: 900 clamp(34px, 4vw, 56px)/.9 "Archivo", sans-serif; font-stretch: 62%; text-transform: uppercase; }
 h2 small { font: 600 14px "Archivo", sans-serif; color: var(--mute); text-transform: none; margin-left: 10px; }
@@ -237,7 +252,8 @@ code { color: #FFB7A6; font: 500 13px ui-monospace, Consolas, monospace; }
 </head>
 <body>
 <header><h1>Motion library, file by file</h1>
-<p>Every piece as its own file. Double-click any of them to open it; no server or install needed. Each file has its code, styles and images inside, so you can copy one anywhere or send it to someone.</p></header>
+<p>Every piece as its own file. Double-click any of them to open it; no server or install needed. Each file has its code, styles and images inside, so you can copy one anywhere or send it to someone.</p>
+<p class="all"><a href="gallery.html">Open the whole gallery in one page</a></p></header>
 <section><h2>Backgrounds <small>${made.backgrounds.length}</small></h2>${list(made.backgrounds)}</section>
 <section><h2>Effects <small>${made.effects.length}</small></h2>${list(made.effects, "compact")}</section>
 <section><h2>Loaders and transitions</h2>${list(made.loaders)}</section>

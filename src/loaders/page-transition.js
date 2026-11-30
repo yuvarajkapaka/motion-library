@@ -1,6 +1,6 @@
 /* Page Transition — smooth cover-then-reveal between pages of a normal
    multi-page site. Clicking a same-site link covers the screen, the browser
-   navigates, and the next page uncovers. Nine styles:
+   navigates, and the next page uncovers. Eleven styles:
      "wipe":   a colour panel wipes across, then off the other side
      "circle": a circle grows from the point you clicked until it fills the screen
      "stack":  two panels (accent, then dark) slide up in quick succession
@@ -10,6 +10,8 @@
      "doors":  two halves slide in from the sides and meet, then part again
      "slices": horizontal bars shoot in from alternating sides, then carry on out
      "diamond": a diamond grows from the point you clicked, then shrinks away to the centre
+     "wave":   a panel with a wavy leading edge rises over the page, then carries on up
+     "shutter": horizontal slats close from the middle outward, then open from the edges in
    Add this to EVERY page. Links with target="_blank", download, a hash only,
    or data-no-transition are left alone; so are modified clicks (Ctrl/Cmd).
 
@@ -95,6 +97,25 @@ export function pageTransition({ style = "wipe", color = "#0E0E0E", accent = "#E
         const d = r => `polygon(${x}px ${y - r}px, ${x + r}px ${y}px, ${x}px ${y + r}px, ${x - r}px ${y}px)`;
         return a.animate([{ clipPath: d(R) }, { clipPath: d(0) }], opts).finished; },
       shown: ([a]) => { a.style.transform = "none"; a.style.clipPath = ""; },
+    },
+    wave: {
+      build: () => {
+        const p = panel(color);
+        Object.assign(p.style, { top: "-80px", bottom: "-80px", background: "none", display: "flex", flexDirection: "column" });
+        const wave = flip => `<svg viewBox="0 0 1200 80" preserveAspectRatio="none" style="display:block;flex:none;width:100%;height:80px${flip ? ";transform:scaleY(-1)" : ""}"><path d="M0 80V40Q150 0 300 40T600 40T900 40T1200 40V80Z" fill="${color}"/></svg>`;
+        p.innerHTML = wave(false) + `<div style="flex:1;margin:-1px 0;background:${color}"></div>` + wave(true);
+        return [p];
+      },
+      cover: ([a]) => a.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { ...opts, duration: duration * 1.15 }).finished,
+      uncover: ([a]) => a.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, duration: duration * 1.15 }).finished,
+    },
+    shutter: {
+      build: () => { const n = pieces || 8; return Array.from({ length: n }, (_, i) => { const p = panel(color);
+        Object.assign(p.style, { top: `${(i / n) * 100}%`, bottom: "auto", height: `calc(${100 / n}% + 1px)`, transform: "scaleY(0)" });
+        p.dataset.d = Math.abs(i - (n - 1) / 2) / ((n - 1) / 2 || 1); return p; }); },     // 0 in the middle, 1 at the edges
+      cover: ps => all(ps.map(p => p.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { ...opts, duration: duration * .7, delay: p.dataset.d * duration * .4 }))),
+      uncover: ps => all(ps.map(p => p.animate([{ transform: "none" }, { transform: "scaleY(0)" }], { ...opts, duration: duration * .7, delay: (1 - p.dataset.d) * duration * .4 }))),
+      shown: ps => ps.forEach(p => { p.style.transform = "none"; }), hidden: ps => ps.forEach(p => { p.style.transform = "scaleY(0)"; }),
     },
   };
   const S = STYLES[style] || STYLES.wipe;

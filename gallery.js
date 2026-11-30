@@ -64,6 +64,12 @@ import { fireworks } from "./src/backgrounds/fireworks.js";
 import { warpGrid } from "./src/backgrounds/warp-grid.js";
 import { harmonograph } from "./src/backgrounds/harmonograph.js";
 import { isoCity } from "./src/backgrounds/iso-city.js";
+import { sakura } from "./src/backgrounds/sakura.js";
+import { lightning } from "./src/backgrounds/lightning.js";
+import { paperWaves } from "./src/backgrounds/paper-waves.js";
+import { bauhaus } from "./src/backgrounds/bauhaus.js";
+import { plasma } from "./src/backgrounds/plasma.js";
+import { shoreline } from "./src/backgrounds/shoreline.js";
 import { preloader } from "./src/loaders/preloader.js";
 import { pageTransition } from "./src/loaders/page-transition.js";
 import { textRise } from "./src/effects/text-rise.js";
@@ -142,6 +148,13 @@ import { checkList } from "./src/effects/check-list.js";
 import { chatBubbles } from "./src/effects/chat-bubbles.js";
 import { blobMorph } from "./src/effects/blob-morph.js";
 import { eyes } from "./src/effects/eyes.js";
+import { buddies } from "./src/effects/buddies.js";
+import { likeButton } from "./src/effects/like-button.js";
+import { themeToggle } from "./src/effects/theme-toggle.js";
+import { starRating } from "./src/effects/star-rating.js";
+import { floatLabel } from "./src/effects/float-label.js";
+import { rangeSlider } from "./src/effects/range-slider.js";
+import { sparkles } from "./src/effects/sparkles.js";
 import { submitButton } from "./src/effects/submit-button.js";
 import { smartNav } from "./src/effects/smart-nav.js";
 import { glideTooltip } from "./src/effects/glide-tooltip.js";
@@ -214,6 +227,12 @@ const BACKGROUNDS = [
   { name: "Warp Grid", desc: "Grid lines bent by wandering gravity wells, like a spacetime diagram. The mesh is on springs, so it wobbles before it settles; the cursor is a heavy well.", run: el => warpGrid(el), code: `warpGrid(el, { accent: "#EE4B2B", gap: 34, pull: 1 })` },
   { name: "Harmonograph", desc: "A pen on swinging pendulums draws looping figures in light that slowly wind down, fade, and give way to the next. The cursor detunes the pendulums.", run: el => harmonograph(el), code: `harmonograph(el, { colors: ["#EE4B2B", "#FFD27A"], decay: 1 })` },
   { name: "Iso City", desc: "An isometric field of blocks rising and falling in slow waves, like a city breathing; tall ones warm to red. Blocks under the cursor lift up.", run: el => isoCity(el), code: `isoCity(el, { accent: "#EE4B2B", tile: 64 })` },
+  { name: "Sakura", desc: "Cherry blossom petals tumbling through a dusk sky, each one spinning and flipping as it falls, far ones faint and near ones large. The cursor is a breeze that blows them aside.", run: el => sakura(el), code: `sakura(el, { sky: ["#241B47", "#F0A9BC"], count: 120 })` },
+  { name: "Lightning Storm", desc: "Heavy clouds rolling through a night of rain; now and then a jagged bolt forks down and lights the clouds from inside, flickering as it fades. Hover and the bolts strike at the cursor.", run: el => lightning(el), code: `lightning(el, { bolt: "#CFE0FF", every: 2.6, rain: 1 })` },
+  { name: "Paper Waves", desc: "Layers of cut paper stacked to the horizon, each edge a slow wave of its own, each casting a soft shadow on the one behind, under a low sun. The cursor lifts the paper.", run: el => paperWaves(el), code: `paperWaves(el, { from: "#FFC9A8", to: "#2E1846", layers: 7 })` },
+  { name: "Bauhaus", desc: "A grid of bold tiles in primary colours: quarter circles, half moons, rings, triangles and bars. A few turn or swap shape on every beat, and the tile under the cursor turns as you pass.", run: el => bauhaus(el), code: `bauhaus(el, { colors: ["#D7261E", "#1F4E9C", "#F2B705", "#111111"], tiles: 7 })` },
+  { name: "Plasma", desc: "The classic demoscene plasma in a modern palette: rolling sums of waves mapped to three colours. Add bands for a posterised retro look. The cursor drops a ripple.", run: el => plasma(el), code: `plasma(el, { colors: ["#1B0B3A", "#FF3D7F", "#FFC857"], bands: 0 })` },
+  { name: "Shoreline", desc: "A beach from above: turquoise water deepening out to sea, swell rolling in, and each wave washing up the sand in a lace of foam before sliding back and leaving the sand wet. The cursor pulls the water.", run: el => shoreline(el), code: `shoreline(el, { sand: "#EBD3A8", shallow: "#47D6C8", deep: "#0B4F7A" })` },
 ];
 
 /* ---------- Background cards ---------- */
@@ -359,6 +378,13 @@ const FX = {
   glideTooltip: () => { const bar = demo("glideTooltip"); glideTooltip(bar.querySelectorAll("[data-tip]"), { container: bar.parentElement }); },
   blobMorph: () => { blobMorph(demo("blobMorph")); },
   eyes: () => { eyes(demo("eyes")); },
+  buddies: () => { buddies(demo("buddies"), { sleep: 12 }); },
+  likeButton: () => { likeButton(demo("likeButton"), { count: 128 }); },
+  themeToggle: () => { const card = document.querySelector('[data-fx="themeToggle"] .demo-theme'); themeToggle(demo("themeToggle"), { onChange: dark => card.classList.toggle("is-dark", dark) }); },
+  starRating: () => { starRating(demo("starRating"), { labels: ["Awful", "Meh", "Okay", "Good", "Loved it"] }); },
+  floatLabel: () => { floatLabel(demo("floatLabel").querySelectorAll(".fl"), { color: "#EE4B2B" }); },
+  rangeSlider: () => { const r = demo("rangeSlider"); rangeSlider(r.querySelector('[name="volume"]'), { format: v => v + "%" }); rangeSlider(r.querySelector('[name="budget"]'), { color: "#7A5CFF", format: v => "₹" + Number(v).toLocaleString("en-IN") }); },
+  sparkles: () => { sparkles(demo("sparkles")); },
 };
 /* Each demo is set up only as its card comes within a screen or so, not all ~70 on first load. Effects that
    work page-wide, or that change the page's height (pinned sections), start at once so nothing jumps. */
@@ -380,7 +406,7 @@ document.querySelectorAll(".fx").forEach(card => {
 document.querySelectorAll("[data-loader]").forEach(b => b.addEventListener("click", () =>
   preloader({ style: b.dataset.loader, label: "Yuvaraj Kapaka", once: false, minTime: 1600 })));
 const PT_COLOR = { stack: "#0E0E0E", blinds: "#F2F0EB" };
-const transitions = Object.fromEntries(["wipe", "circle", "stack", "blinds", "pixels", "curve", "doors", "slices", "diamond"].map(s => [s, pageTransition({ style: s, intercept: false, color: PT_COLOR[s] || "#EE4B2B", accent: "#EE4B2B" })]));
+const transitions = Object.fromEntries(["wipe", "circle", "stack", "blinds", "pixels", "curve", "doors", "slices", "diamond", "wave", "shutter"].map(s => [s, pageTransition({ style: s, intercept: false, color: PT_COLOR[s] || "#EE4B2B", accent: "#EE4B2B" })]));
 document.querySelectorAll("[data-pt]").forEach(b => b.addEventListener("click", async e => {
   const t = transitions[b.dataset.pt];
   await t.cover(e.clientX, e.clientY);

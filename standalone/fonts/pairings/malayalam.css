@@ -1,0 +1,7 @@
+/* Malayalam and English: Baloo Chettan 2 with Noto Sans Malayalam. Bilingual Malayalam sites; both faces cover Malayalam and Latin. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@400..800&family=Noto+Sans+Malayalam:wght@400..600&display=swap");
+
+:root {
+  --font-display: "Baloo Chettan 2", system-ui, sans-serif;
+  --font-text: "Noto Sans Malayalam", system-ui, sans-serif;
+}

@@ -1,0 +1,10 @@
+/* Obsidian Gold (dark): Volcanic black, warm ivory and metallic gold. Premium, quiet luxury.
+   Text 17:1, muted 6.7:1, accent 9.3:1 on the background. */
+:root {
+  --bg: #0C0C0D;
+  --surface: #18181A;
+  --ink: #F2EFE8;
+  --muted: #9B978E;
+  --accent: #D4AF37;
+  --accent2: #E5E2DA;
+}

@@ -575,9 +575,26 @@ code { font: 500 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
 .fx-eyes { align-content: center; gap: 22px; }
 .demo-eyes { display: flex; gap: 16px; }
 .demo-eyes [data-eye] { width: 110px; aspect-ratio: 1; border-radius: 50%; background: #F7F5F0; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); overflow: hidden; }
+.fx-buddies { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 360px; align-content: center; gap: 26px; padding-top: 56px; background: radial-gradient(60% 55% at 50% 92%, rgba(255, 255, 255, .07), transparent 70%), var(--ink-2); }
+.demo-like { padding: 14px 26px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, .04); color: var(--paper); font: 800 26px var(--display); }
+.demo-like:hover { border-color: rgba(255, 255, 255, .32); }
+.demo-theme { display: grid; justify-items: center; gap: 18px; width: min(100%, 340px); padding: 34px 24px; border-radius: 16px; background: #F4F1EA; color: #1A1A1A; transition: background .6s ease, color .6s ease; }
+.demo-theme.is-dark { background: #10142E; color: #EEF0FF; }
+.demo-theme button { font-size: 24px; }
+.demo-theme-text { display: grid; font: 800 22px var(--display); }
+.demo-theme-text b { grid-area: 1 / 1; text-align: center; transition: opacity .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.demo-theme-text b + b, .demo-theme.is-dark .demo-theme-text b:first-child { opacity: 0; transform: translateY(8px); }
+.demo-theme.is-dark .demo-theme-text b + b { opacity: 1; transform: none; }
+.demo-stars { font-size: 24px; color: var(--paper); }
+.demo-form { display: grid; gap: 22px; width: min(100%, 340px); font-size: 18px; }
+.demo-ranges { display: grid; gap: 22px; width: min(100%, 380px); }
+.demo-ranges label { display: grid; color: var(--mute); font-size: 14px; }
+.demo-spark { color: #FFD447; }
+.demo-buddies { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: clamp(6px, 1.6vw, 26px); width: 100%; max-width: 1180px; }
 
 @media (max-width: 760px) {
   .demo-expand { grid-template-columns: repeat(2, 1fr); height: 520px; }
+  .demo-buddies { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pill-ring, .pill-bars i, .bubble.is-typing i { animation: none; }
@@ -701,6 +718,18 @@ const PALETTES = [
     colors: { bg: "#FAFAF7", surface: "#EFEFEA", ink: "#151515", muted: "#5E5E5A", accent: "#151515", accent2: "#E64500" } },
   { id: "cobalt-night",  name: "Cobalt Night", mood: "Deep cobalt dark, electric blue and a sunny yellow. Confident tech.", mode: "dark",
     colors: { bg: "#060B1F", surface: "#0E1633", ink: "#EAF0FF", muted: "#8C99C2", accent: "#5C86FF", accent2: "#FFD166" } },
+  { id: "monsoon",       name: "Monsoon", mood: "Wet slate, rain teal and a marigold flash. Moody but warm.", mode: "dark",
+    colors: { bg: "#0F1518", surface: "#1A2428", ink: "#E6EEF0", muted: "#8FA3A9", accent: "#3FB6A8", accent2: "#F2B134" } },
+  { id: "banana-leaf",   name: "Banana Leaf", mood: "Fresh leaf green, rice white and a chilli red. Food, kitchens, festivals.", mode: "light",
+    colors: { bg: "#F4F7EE", surface: "#E3ECD6", ink: "#17240F", muted: "#55644A", accent: "#2E7D32", accent2: "#C2410C" } },
+  { id: "polar-lights",  name: "Polar Lights", mood: "Night navy with aurora green and violet. Space, tech, after dark.", mode: "dark",
+    colors: { bg: "#070B14", surface: "#111827", ink: "#EAF2FF", muted: "#8B98AE", accent: "#5EEAD4", accent2: "#C084FC" } },
+  { id: "peach-fuzz",    name: "Peach Fuzz", mood: "Soft peach, warm brown and a calm denim. Friendly, gentle, lifestyle.", mode: "light",
+    colors: { bg: "#FFF5EF", surface: "#FFE5D6", ink: "#2B1A14", muted: "#7A5B4E", accent: "#C2462A", accent2: "#3D5A80" } },
+  { id: "pink-city",     name: "Pink City", mood: "Sandstone pink, deep rani and old gold. Festive, crafted, Indian.", mode: "light",
+    colors: { bg: "#FBF0EA", surface: "#F3DBCF", ink: "#2C1416", muted: "#7A5257", accent: "#C2185B", accent2: "#A66F00" } },
+  { id: "obsidian-gold", name: "Obsidian Gold", mood: "Volcanic black, warm ivory and metallic gold. Premium, quiet luxury.", mode: "dark",
+    colors: { bg: "#0C0C0D", surface: "#18181A", ink: "#F2EFE8", muted: "#9B978E", accent: "#D4AF37", accent2: "#E5E2DA" } },
 ];
 return { PALETTES };
 })();

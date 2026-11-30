@@ -1,0 +1,10 @@
+/* Peach Fuzz (light): Soft peach, warm brown and a calm denim. Friendly, gentle, lifestyle.
+   Text 15.5:1, muted 5.7:1, accent 4.7:1 on the background. */
+:root {
+  --bg: #FFF5EF;
+  --surface: #FFE5D6;
+  --ink: #2B1A14;
+  --muted: #7A5B4E;
+  --accent: #C2462A;
+  --accent2: #3D5A80;
+}

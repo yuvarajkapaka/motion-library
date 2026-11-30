@@ -19,7 +19,7 @@
 
   <section class="intro">
     <h1 class="fx-rise-now">Backgrounds that move and effects that land.</h1>
-    <p>Sixty-three live backgrounds, eighty-one animation effects, five preloaders, nine page transitions, thirty-six colour palettes with a generator, and twenty-eight font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
+    <p>Sixty-nine live backgrounds, eighty-eight animation effects, seven preloaders, eleven page transitions, forty-two colour palettes with a generator, and thirty-two font pairings with a fluid type scale. Each piece is a single plain-JavaScript file you can drop into any site. All of them pause off-screen, respond to the cursor where it helps, and fall back to a still frame for people who turn motion off.</p>
   </section>
 
   <!-- ============ BACKGROUNDS ============ -->
@@ -522,6 +522,41 @@
         <div class="fx-info"><h3>Eyes</h3><p>Eyes that watch the cursor wherever it goes, pupils lagging a touch behind, blinking now and then; when the pointer leaves they glance around on their own. For 404 pages, empty states and mascots.</p><code>eyes(container, { eyes: "[data-eye]" })</code></div>
       </article>
 
+      <article class="fx fx-wide" data-fx="buddies">
+        <div class="fx-stage fx-buddies"><div class="demo-buddies" data-demo><span data-buddy="blob"></span><span data-buddy="ghost"></span><span data-buddy="cat"></span><span data-buddy="robot"></span><span data-buddy="chick"></span><span data-buddy="cloud"></span><span data-buddy="mushroom"></span><span data-buddy="frog"></span><span data-buddy="bunny"></span><span data-buddy="panda"></span><span data-buddy="penguin"></span><span data-buddy="whale"></span><span data-buddy="cactus"></span><span data-buddy="owl"></span><span data-buddy="octopus"></span><span data-buddy="onigiri"></span></div><p class="demo-note">Hover one, click one, or stroke one back and forth. Then leave them alone for a while.</p></div>
+        <div class="fx-info"><h3>Buddies</h3><p>A cast of sixteen characters: blob, ghost, cat, robot, chick, cloud, mushroom, frog, bunny, panda, penguin, whale, cactus, owl, octopus and onigiri. They turn their eyes, face and body toward the cursor, breathe and blink. Hover and one grins and hops; click and it gasps, jumps and pops hearts (or stars, notes, leaves, snowflakes, drops, flowers or bubbles); stroke it to pet it. The whale spouts, the bunny's floppy ear perks up and the octopus never stops waving. Leave the page still and they nod off one by one, then startle awake. Drawn in SVG, so they stay sharp at any size, and <code>data-color</code> repaints one in your brand colour.</p><code>buddies(container)  // &lt;span data-buddy="cat"&gt;&lt;/span&gt;</code></div>
+      </article>
+
+      <article class="fx" data-fx="likeButton">
+        <div class="fx-stage"><button class="demo-like" type="button" data-demo></button></div>
+        <div class="fx-info"><h3>Like Button</h3><p>A heart that celebrates: it squashes, springs up full of colour, throws a ring and a scatter of dots, and the count rolls up. Unliking empties it quietly and rolls back down. A real toggle with aria-pressed.</p><code>likeButton(btn, { color: "#FF3B6B", count: 128 })</code></div>
+      </article>
+
+      <article class="fx" data-fx="themeToggle">
+        <div class="fx-stage"><div class="demo-theme"><button type="button" data-demo></button><p class="demo-theme-text"><b>Good morning</b><b>Good evening</b></p></div></div>
+        <div class="fx-info"><h3>Theme Toggle</h3><p>A day and night switch: the sun rolls across into a cratered moon, the sky darkens, the clouds sink away and stars blink on one by one. A real switch, so Space, Enter and screen readers work.</p><code>themeToggle(btn, { onChange: dark =&gt; … })</code></div>
+      </article>
+
+      <article class="fx" data-fx="starRating">
+        <div class="fx-stage"><div class="demo-stars" data-demo></div></div>
+        <div class="fx-info"><h3>Star Rating</h3><p>Stars light up to the one under the cursor in a quick ripple, with a word for each score; click and the star pops and throws sparks. One slider for keyboards and screen readers: arrows, Home and End.</p><code>starRating(el, { stars: 5, labels: ["Awful", …, "Loved it"] })</code></div>
+      </article>
+
+      <article class="fx" data-fx="floatLabel">
+        <div class="fx-stage"><div class="demo-form" data-demo><div class="fl"><input id="fl-name" autocomplete="off"><label for="fl-name">Your name</label></div><div class="fl"><input id="fl-email" type="email" autocomplete="off"><label for="fl-email">Email</label></div></div></div>
+        <div class="fx-info"><h3>Floating Label</h3><p>The label sits inside the field and floats up when you focus or type, and the underline grows out from exactly where you clicked. A bad email shakes once and stays red until it is fixed.</p><code>floatLabel(fields, { color: "#EE4B2B" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="rangeSlider">
+        <div class="fx-stage"><div class="demo-ranges" data-demo><label>Volume<input type="range" name="volume" min="0" max="100" value="64"></label><label>Budget<input type="range" name="budget" min="5000" max="200000" step="5000" value="60000"></label></div></div>
+        <div class="fx-info"><h3>Range Slider</h3><p>A native range input with a value bubble that rides the thumb, grows while you drag and swings with your speed as if it hangs on a string, then settles upright. The real input stays, so forms and keyboards just work.</p><code>rangeSlider(input, { format: v =&gt; v + "%" })</code></div>
+      </article>
+
+      <article class="fx" data-fx="sparkles">
+        <div class="fx-stage"><p class="demo-big demo-spark" data-demo>Brand new</p></div>
+        <div class="fx-info"><h3>Sparkles</h3><p>Little four-point stars twinkle in and out around anything, each growing, turning and fading at a random spot. Hover and they come faster. For launch badges, "new" labels and magic buttons.</p><code>sparkles(el, { colors: ["#FFD447", "#FFFFFF"], rate: 4 })</code></div>
+      </article>
+
     </div>
   </section>
 
@@ -540,6 +575,10 @@
         <div class="fx-info"><h3>Preloader: bars</h3><p>The cover is a row of columns. Your name rises over a progress line, then the columns lift away one after another.</p><code>preloader({ style: "bars", label: "Your name" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="fill">Play fill loader</button></div>
         <div class="fx-info"><h3>Preloader: fill</h3><p>Your name in outline fills with colour from the bottom up as the page loads, then the cover slides away.</p><code>preloader({ style: "fill", label: "Yuvaraj" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="ring">Play ring loader</button></div>
+        <div class="fx-info"><h3>Preloader: ring</h3><p>A ring draws itself around the percentage as the page loads; then it drops away and the cover closes into the centre.</p><code>preloader({ style: "ring", label: "Your name" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-loader="liquid">Play liquid loader</button></div>
+        <div class="fx-info"><h3>Preloader: liquid</h3><p>The screen fills with colour like water, its wavy surface rising with the real load behind your name; then the whole cover slides away.</p><code>preloader({ style: "liquid", label: "Yuvaraj" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wipe">Play wipe</button></div>
         <div class="fx-info"><h3>Page transition: wipe</h3><p>A panel wipes across, the next page loads underneath, and it wipes off the other side.</p><code>pageTransition({ style: "wipe" })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="circle">Play circle</button></div>
@@ -558,6 +597,10 @@
         <div class="fx-info"><h3>Page transition: slices</h3><p>Horizontal bars shoot in from alternating sides in two colours, then carry on out the other way.</p><code>pageTransition({ style: "slices", pieces: 5 })</code></div></article>
       <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="diamond">Play diamond</button></div>
         <div class="fx-info"><h3>Page transition: diamond</h3><p>A diamond grows from exactly where you clicked until it fills the screen, then shrinks away to the centre.</p><code>pageTransition({ style: "diamond" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="wave">Play wave</button></div>
+        <div class="fx-info"><h3>Page transition: wave</h3><p>A panel with a wavy leading edge rolls up over the page, the next page loads underneath, and it carries on up with the wave trailing behind.</p><code>pageTransition({ style: "wave" })</code></div></article>
+      <article class="fx"><div class="fx-stage"><button class="demo-btn" type="button" data-pt="shutter">Play shutter</button></div>
+        <div class="fx-info"><h3>Page transition: shutter</h3><p>Horizontal slats snap shut from the middle outward like a camera shutter, then open again from the edges in.</p><code>pageTransition({ style: "shutter", pieces: 8 })</code></div></article>
     </div>
   </section>
 

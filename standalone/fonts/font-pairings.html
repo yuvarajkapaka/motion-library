@@ -575,9 +575,26 @@ code { font: 500 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
 .fx-eyes { align-content: center; gap: 22px; }
 .demo-eyes { display: flex; gap: 16px; }
 .demo-eyes [data-eye] { width: 110px; aspect-ratio: 1; border-radius: 50%; background: #F7F5F0; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); overflow: hidden; }
+.fx-buddies { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 360px; align-content: center; gap: 26px; padding-top: 56px; background: radial-gradient(60% 55% at 50% 92%, rgba(255, 255, 255, .07), transparent 70%), var(--ink-2); }
+.demo-like { padding: 14px 26px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, .04); color: var(--paper); font: 800 26px var(--display); }
+.demo-like:hover { border-color: rgba(255, 255, 255, .32); }
+.demo-theme { display: grid; justify-items: center; gap: 18px; width: min(100%, 340px); padding: 34px 24px; border-radius: 16px; background: #F4F1EA; color: #1A1A1A; transition: background .6s ease, color .6s ease; }
+.demo-theme.is-dark { background: #10142E; color: #EEF0FF; }
+.demo-theme button { font-size: 24px; }
+.demo-theme-text { display: grid; font: 800 22px var(--display); }
+.demo-theme-text b { grid-area: 1 / 1; text-align: center; transition: opacity .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.demo-theme-text b + b, .demo-theme.is-dark .demo-theme-text b:first-child { opacity: 0; transform: translateY(8px); }
+.demo-theme.is-dark .demo-theme-text b + b { opacity: 1; transform: none; }
+.demo-stars { font-size: 24px; color: var(--paper); }
+.demo-form { display: grid; gap: 22px; width: min(100%, 340px); font-size: 18px; }
+.demo-ranges { display: grid; gap: 22px; width: min(100%, 380px); }
+.demo-ranges label { display: grid; color: var(--mute); font-size: 14px; }
+.demo-spark { color: #FFD447; }
+.demo-buddies { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: clamp(6px, 1.6vw, 26px); width: 100%; max-width: 1180px; }
 
 @media (max-width: 760px) {
   .demo-expand { grid-template-columns: repeat(2, 1fr); height: 520px; }
+  .demo-buddies { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pill-ring, .pill-bars i, .bubble.is-typing i { animation: none; }
@@ -738,6 +755,24 @@ const PAIRINGS = [
     text: { family: "Noto Sans Kannada", stack: "\"Noto Sans Kannada\", system-ui, sans-serif", weight: 400 },
     query: [fam("Baloo Tamma 2:wght@400..800"), fam("Noto Sans Kannada:wght@400..600")],
     sample: { head: "ಕಥೆ ಹೇಳುವ ಜಾಲತಾಣ", body: "ಪ್ರತಿಯೊಂದು ಒಳ್ಳೆಯ ಜಾಲತಾಣವೂ ಒಂದು ಕಥೆ ಹೇಳುತ್ತದೆ. Every good website tells a story, in both languages." } },
+  { id: "malayalam", name: "Malayalam and English", use: "Bilingual Malayalam sites; both faces cover Malayalam and Latin",
+    display: { family: "Baloo Chettan 2", stack: "\"Baloo Chettan 2\", system-ui, sans-serif", weight: 700 },
+    text: { family: "Noto Sans Malayalam", stack: "\"Noto Sans Malayalam\", system-ui, sans-serif", weight: 400 },
+    query: [fam("Baloo Chettan 2:wght@400..800"), fam("Noto Sans Malayalam:wght@400..600")],
+    sample: { head: "കഥ പറയുന്ന വെബ്സൈറ്റ്", body: "ഓരോ നല്ല വെബ്സൈറ്റും ഒരു കഥ പറയുന്നു. Every good website tells a story, in both languages." } },
+  { id: "bengali", name: "Bengali and English", use: "Bilingual Bengali sites; both faces cover Bengali and Latin",
+    display: { family: "Baloo Da 2", stack: "\"Baloo Da 2\", system-ui, sans-serif", weight: 700 },
+    text: { family: "Hind Siliguri", stack: "\"Hind Siliguri\", system-ui, sans-serif", weight: 400 },
+    query: [fam("Baloo Da 2:wght@400..800"), fam("Hind Siliguri:wght@400;500;600")],
+    sample: { head: "গল্প বলা ওয়েবসাইট", body: "প্রতিটি ভালো ওয়েবসাইট একটি গল্প বলে। Every good website tells a story, in both languages." } },
+  { id: "didone", name: "Didone", use: "Perfume, jewellery, fashion covers, luxury retail",
+    display: { family: "Bodoni Moda", stack: "\"Bodoni Moda\", Didot, Georgia, serif", weight: 700, italic: true },
+    text: { family: "Jost", stack: "\"Jost\", system-ui, sans-serif", weight: 400 },
+    query: [fam("Bodoni Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900"), fam("Jost:wght@300..600")] },
+  { id: "playful", name: "Playful", use: "Kids, games, snacks, cheerful apps",
+    display: { family: "Lilita One", stack: "\"Lilita One\", system-ui, sans-serif", weight: 400 },
+    text: { family: "Lexend", stack: "\"Lexend\", system-ui, sans-serif", weight: 400 },
+    query: [fam("Lilita One"), fam("Lexend:wght@300..600")] },
 ];
 PAIRINGS.forEach(p => { p.href = G + p.query.join("&") + "&display=swap"; });
 

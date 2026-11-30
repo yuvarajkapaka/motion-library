@@ -1,0 +1,7 @@
+/* Didone: Bodoni Moda with Jost. Perfume, jewellery, fashion covers, luxury retail. */
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300..600&display=swap");
+
+:root {
+  --font-display: "Bodoni Moda", Didot, Georgia, serif;
+  --font-text: "Jost", system-ui, sans-serif;
+}
